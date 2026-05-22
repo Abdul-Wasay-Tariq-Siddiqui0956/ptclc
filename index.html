@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="public/Ptclc-logo-plain.svg" />
+  <title>Ptclc | Official</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    * { transition: background-color 0.3s ease, border-color 0.3s, color 0.2s; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .carousel-slide { transition: opacity 0.6s ease-in-out; }
+    .category-btn-active { background-color: #00843D; color: white; box-shadow: 0 4px 12px rgba(0,132,61,0.3); }
+    .dark .category-btn-active { background-color: #8DC63F; color: #0f172a; box-shadow: 0 4px 12px rgba(141,198,63,0.3); }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+
+    #appMain { animation: pageEnter 0.6s cubic-bezier(0.22,1,0.36,1); }
+    @keyframes pageEnter { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes slideInLeft { from { transform: translateX(-110%); } to { transform: translateX(0); } }
+    .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+    .animate-slide-in-left { animation: slideInLeft 0.3s ease-out forwards; }
+
+    [data-lucide] { visibility: hidden; }
+    .lucide { visibility: visible !important; }
+
+    /* ═══════════════════════════════════════════════
+       PREMIUM SCROLL ANIMATION ENGINE
+    ═══════════════════════════════════════════════ */
+
+    /* — Base reveal state — */
+    [data-anim] {
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+    }
+    .anim-hidden { opacity: 0; }
+
+    /* Fade Up */
+    [data-anim="fade-up"]       { opacity:0; transform:translateY(52px); transition:opacity 0.85s cubic-bezier(0.22,1,0.36,1), transform 0.85s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="fade-up"].in    { opacity:1; transform:translateY(0); }
+
+    /* Fade Down */
+    [data-anim="fade-down"]     { opacity:0; transform:translateY(-40px); transition:opacity 0.85s cubic-bezier(0.22,1,0.36,1), transform 0.85s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="fade-down"].in  { opacity:1; transform:translateY(0); }
+
+    /* Slide Left */
+    [data-anim="slide-left"]    { opacity:0; transform:translateX(-60px); transition:opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="slide-left"].in { opacity:1; transform:translateX(0); }
+
+    /* Slide Right */
+    [data-anim="slide-right"]    { opacity:0; transform:translateX(60px); transition:opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="slide-right"].in { opacity:1; transform:translateX(0); }
+
+    /* Zoom In */
+    [data-anim="zoom-in"]       { opacity:0; transform:scale(0.88) translateY(28px); transition:opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="zoom-in"].in    { opacity:1; transform:scale(1) translateY(0); }
+
+    /* Zoom subtle */
+    [data-anim="zoom-subtle"]       { opacity:0; transform:scale(0.94); transition:opacity 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.75s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="zoom-subtle"].in    { opacity:1; transform:scale(1); }
+
+    /* Fade Only */
+    [data-anim="fade"]          { opacity:0; transition:opacity 1s cubic-bezier(0.22,1,0.36,1); }
+    [data-anim="fade"].in       { opacity:1; }
+
+    /* — Stagger delays via data-delay — */
+    [data-delay="100"] { transition-delay:0.10s !important; }
+    [data-delay="150"] { transition-delay:0.15s !important; }
+    [data-delay="200"] { transition-delay:0.20s !important; }
+    [data-delay="250"] { transition-delay:0.25s !important; }
+    [data-delay="300"] { transition-delay:0.30s !important; }
+    [data-delay="350"] { transition-delay:0.35s !important; }
+    [data-delay="400"] { transition-delay:0.40s !important; }
+    [data-delay="450"] { transition-delay:0.45s !important; }
+    [data-delay="500"] { transition-delay:0.50s !important; }
+    [data-delay="600"] { transition-delay:0.60s !important; }
+    [data-delay="700"] { transition-delay:0.70s !important; }
+
+    /* ═══════════════════════════════════════════════
+       SCROLL PROGRESS BAR
+    ═══════════════════════════════════════════════ */
+    #Ptclc-progress {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      height: 3px; width: 0%;
+      background: linear-gradient(90deg, #00843D, #8DC63F);
+      border-radius: 0 3px 3px 0;
+      transition: width 0.12s linear;
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════════
+       PREMIUM NAVBAR GLASS
+    ═══════════════════════════════════════════════ */
+    #navbar {
+      transition: background-color 0.5s cubic-bezier(0.22,1,0.36,1),
+                  backdrop-filter 0.5s ease,
+                  box-shadow 0.5s ease,
+                  border-color 0.5s ease;
+    }
+    #navbar.scrolled {
+      background-color: rgba(255,255,255,0.78) !important;
+      backdrop-filter: blur(24px) saturate(1.8);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.07), 0 1px 0 rgba(0,0,0,0.04);
+      border-bottom-color: rgba(0,0,0,0.06) !important;
+    }
+    .dark #navbar.scrolled {
+      background-color: rgba(15,23,42,0.82) !important;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    /* ═══════════════════════════════════════════════
+       CARD HOVER LIFT + GLOW
+    ═══════════════════════════════════════════════ */
+    .hover-lift {
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.4s cubic-bezier(0.22,1,0.36,1) !important;
+    }
+    .hover-lift:hover {
+      transform: translateY(-10px) !important;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.13), 0 0 0 1.5px rgba(141,198,63,0.2) !important;
+    }
+    .dark .hover-lift:hover {
+      box-shadow: 0 32px 64px rgba(0,0,0,0.5), 0 0 0 1.5px rgba(141,198,63,0.2) !important;
+    }
+
+    /* Image zoom on hover */
+    .img-zoom { overflow: hidden; }
+    .img-zoom img {
+      transition: transform 0.7s cubic-bezier(0.22,1,0.36,1) !important;
+    }
+    .img-zoom:hover img { transform: scale(1.08) !important; }
+
+    /* Button premium hover */
+    .btn-premium {
+      transition: transform 0.3s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.3s cubic-bezier(0.22,1,0.36,1),
+                  background-color 0.25s ease !important;
+      position: relative; overflow: hidden;
+    }
+    .btn-premium::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .btn-premium:hover::after { opacity: 1; }
+    .btn-premium:hover {
+      transform: translateY(-3px) scale(1.02) !important;
+      box-shadow: 0 12px 36px rgba(0,132,61,0.35) !important;
+    }
+    .btn-premium:active { transform: translateY(-1px) scale(0.99) !important; }
+
+    /* Nav link hover underline */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute;
+      left: 0; bottom: -3px;
+      width: 0; height: 2px;
+      background: #00843D;
+      border-radius: 2px;
+      transition: width 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .dark .nav-link::after { background: #8DC63F; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Gradient category icons hover */
+    .offer-icon-card {
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                  border-color 0.3s,
+                  box-shadow 0.4s !important;
+    }
+    .offer-icon-card:hover {
+      transform: translateY(-8px) scale(1.04) !important;
+      border-color: #8DC63F !important;
+      box-shadow: 0 20px 40px rgba(141,198,63,0.2) !important;
+    }
+
+    /* Business unit card hover */
+    .biz-unit-card {
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                  background 0.3s,
+                  border-color 0.3s,
+                  box-shadow 0.4s !important;
+    }
+    .biz-unit-card:hover {
+      transform: translateY(-6px) !important;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+    }
+
+    /* Support card icon hover */
+    .support-card {
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.35s !important;
+    }
+    .support-card:hover {
+      transform: translateY(-6px) !important;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.1) !important;
+    }
+
+    /* Hero slide fade */
+    .hero-img-enter {
+      animation: heroSlide 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes heroSlide {
+      from { opacity:0; transform:scale(1.04); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    /* Chatbot panel */
+    #chatbotPanel {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      width: 360px;
+      max-height: 520px;
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+      background: white;
+      opacity: 0;
+      transform: translateY(24px) scale(0.94);
+      visibility: hidden;
+      transition: opacity 0.4s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                  visibility 0.4s;
+    }
+    @media (max-width: 640px) {
+      #chatbotPanel {
+        right: 16px;
+        left: 16px;
+        width: auto;
+        bottom: 85px;
+        max-height: 70vh;
+      }
+    }
+    .dark #chatbotPanel { background:#0f172a; }
+    #chatbotPanel.open {
+      opacity:1; transform:translateY(0) scale(1); visibility:visible;
+    }
+
+    #chatMessages {
+      flex:1; overflow-y:auto; padding:16px;
+      display:flex; flex-direction:column; gap:10px;
+      background:#f8fafb; max-height:360px; min-height:260px;
+    }
+    .dark #chatMessages { background:#1e293b; }
+    .chat-msg-bot {
+      align-self:flex-start; background:#00843D; color:white;
+      padding:10px 14px; border-radius:18px 18px 18px 4px;
+      max-width:80%; font-size:13px; line-height:1.5;
+      animation: chatPop 0.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    .chat-msg-user {
+      align-self:flex-end; background:#e2e8f0; color:#1e293b;
+      padding:10px 14px; border-radius:18px 18px 4px 18px;
+      max-width:80%; font-size:13px; line-height:1.5;
+      animation: chatPop 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes chatPop {
+      from { opacity:0; transform:translateY(12px) scale(0.96); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .dark .chat-msg-user { background:#334155; color:#e2e8f0; }
+
+    #chatbotInputArea {
+      background:white; border-top:1px solid #e2e8f0;
+      padding:12px; display:flex; gap:8px; align-items:center;
+      transition:background-color 0.3s, border-color 0.3s;
+    }
+    .dark #chatbotInputArea { background:#1e293b; border-top:1px solid #334155; }
+    #chatInput {
+      flex:1; height:42px; border-radius:12px;
+      border:1.5px solid #e2e8f0; padding:0 14px; font-size:13px;
+      outline:none; background:#f8fafb; color:#1e293b;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    #chatInput:focus {
+      border-color:#00843D;
+      box-shadow:0 0 0 4px rgba(0,132,61,0.1);
+    }
+    .dark #chatInput { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+    #chatSendBtn {
+      width:42px; height:42px; background:#00843D; border:none;
+      border-radius:12px; cursor:pointer; display:flex;
+      align-items:center; justify-content:center;
+      transition:background-color 0.2s, transform 0.2s;
+    }
+    #chatSendBtn:hover { background:#0a6b31; transform:scale(1.08); }
+
+    #chatChips {
+      padding:8px 12px; display:flex; gap:6px; flex-wrap:wrap;
+      background:#f8fafb; border-top:1px solid #e2e8f0;
+      transition:background-color 0.3s, border-color 0.3s;
+    }
+    .dark #chatChips { background:#1e293b; border-top:1px solid #334155; }
+    .chat-chip {
+      font-size:11px; padding:5px 12px; border-radius:20px;
+      border:1.5px solid #00843D; color:#00843D; background:transparent;
+      cursor:pointer; font-weight:700;
+      transition:background-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .dark .chat-chip { border-color:#8DC63F; color:#8DC63F; }
+    .chat-chip:hover { background:#00843D; color:white; transform:scale(1.05); }
+    .dark .chat-chip:hover { background:#8DC63F; color:#0f172a; }
+
+    #chatbotHeader {
+      background:#00843D; padding:16px;
+      display:flex; align-items:center; justify-content:space-between; color:white;
+    }
+
+    .chatbot-toggle-btn {
+      box-shadow:0 8px 24px rgba(0,0,0,0.25);
+      transition:transform 0.3s cubic-bezier(0.22,1,0.36,1),
+                 background-color 0.3s, color 0.3s, box-shadow 0.3s !important;
+    }
+    .chatbot-toggle-btn:hover {
+      transform:scale(1.12) !important;
+      box-shadow:0 16px 40px rgba(0,132,61,0.4) !important;
+    }
+
+    @keyframes welcomePulse {
+      0%,100% { transform:scale(1); }
+      50%      { transform:scale(1.05); }
+    }
+    .welcome-icon { animation:welcomePulse 2s ease-in-out infinite; }
+
+    .logo-img { filter:drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+    .dark .logo-img { filter:drop-shadow(0 0 6px rgba(255,255,255,0.4)); }
+
+    .password-toggle-btn { cursor:pointer; transition:color 0.2s; }
+
+    .glass-card {
+      background:rgba(255,255,255,0.7);
+      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.3);
+    }
+    .dark .glass-card {
+      background:rgba(15,23,42,0.75);
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Forgot modal */
+    #forgotModal {
+      display:none; position:fixed; inset:0; z-index:999;
+      background:rgba(0,0,0,0.5); backdrop-filter:blur(4px);
+      align-items:center; justify-content:center;
+    }
+    #forgotModal.active { display:flex; }
+
+    /* Press card hover */
+    .press-card {
+      transition:transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                 box-shadow 0.4s !important;
+    }
+    .press-card:hover {
+      transform:translateY(-8px) !important;
+      box-shadow:0 28px 56px rgba(0,0,0,0.14) !important;
+    }
+    .dark .press-card:hover { box-shadow:0 28px 56px rgba(0,0,0,0.5) !important; }
+
+    /* Floating WhatsApp bounce */
+    @keyframes floatBounce {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-6px); }
+    }
+    .wa-float { animation:floatBounce 3s ease-in-out infinite; }
+
+    /* Parallax container */
+    .parallax-wrap { overflow:hidden; }
+    .parallax-img  { will-change:transform; transition:transform 0s linear; }
+
+    /* ═══════════════════════════════════════════════
+       MOBILE RESPONSIVE SAFETY & ACCESSIBILITY
+    ═══════════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      [data-anim], .hover-lift, .btn-premium, .img-zoom img,
+      .offer-icon-card, .biz-unit-card, .support-card,
+      .press-card, .chatbot-toggle-btn { transition:none !important; animation:none !important; }
+    }
+
+    /* Focus indicators style for keyboard accessibility */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #8DC63F !important;
+      outline-offset: 2px !important;
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      darkMode:'class',
+      theme:{ extend:{ colors:{ Ptclc:{ green:'#00843D', lightGreen:'#8DC63F' } } } }
+    }
+  </script>
+</head>
+<body class="bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 font-sans antialiased selection:bg-[#8DC63F] selection:text-white transition-colors duration-500">
+
+  <!-- ═══ SCROLL PROGRESS BAR ═══ -->
+  <div id="Ptclc-progress"></div>
+
+  <!-- ════════════════════════════════════════════════════════════
+       NAVBAR  (original markup, unchanged)
+  ════════════════════════════════════════════════════════════ -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm border-b border-gray-100 dark:border-slate-800 shadow-sm transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-4 md:px-8">
+      <div class="relative flex justify-between items-center h-14 md:h-20 lg:h-16 w-full">
+        <!-- Mobile-only Hamburger Menu (Left Aligned on small screens) -->
+        <div class="flex xl:hidden items-center">
+          <button onclick="toggleMobileMenu()" class="flex flex-col items-center justify-center text-gray-600 dark:text-slate-300 hover:text-Ptclc-green transition-colors focus:outline-none focus:ring-2 focus:ring-Ptclc-green/20 rounded-lg p-1">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+            <span class="text-[8px] font-black uppercase mt-0.5 tracking-wider">Menu</span>
+          </button>
+        </div>
+
+        <!-- Centered Logo on Mobile/Tablet | Left Aligned Logo on Desktop (xl) -->
+        <div class="absolute left-1/2 -translate-x-1/2 xl:translate-x-0 xl:static flex items-center justify-center flex-shrink-0 z-30">
+          <button onclick="setView('home')" class="flex items-center justify-center focus:outline-none py-1">
+            <img src="public/Ptclc_logo_new-removebg-preview.png" alt="Ptclc" class="h-12 md:h-16 lg:h-16 xl:h-22 w-auto object-contain transition-all hover:scale-105 logo-img">
+          </button>
+        </div>
+
+        <!-- Desktop Navigation block (hidden on mobile, visible from xl onwards, centered absolutely) -->
+        <div class="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center justify-center">
+          <nav class="flex space-x-6 whitespace-nowrap">
+            <button onclick="setView('home')"     data-view="home"     class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Home</button>
+            <button onclick="setView('business')" data-view="business" class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Business Solutions</button>
+            <button onclick="setView('shop')"     data-view="shop"     class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Shop</button>
+            <button onclick="setView('support')"  data-view="support"  class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Support</button>
+            <button onclick="setView('coverage')" data-view="coverage" class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Coverage Areas</button>
+            <button onclick="setView('careers')"  data-view="careers"  class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Work at Ptclc</button>
+            <button onclick="setView('feedback')" data-view="feedback" class="nav-link py-2 text-base font-bold tracking-tight text-gray-700 dark:text-slate-200 hover:text-[#00843D] dark:hover:text-[#8DC63F] border-b-2 border-transparent transition-all uppercase">Feedback</button>
+          </nav>
+        </div>
+
+        <!-- Right Side elements (Responsive utilities) -->
+        <div class="flex items-center gap-1 sm:gap-3">
+          <button onclick="toggleDarkMode()" class="p-2 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition-colors focus:outline-none" title="Toggle Theme">
+            <i data-lucide="sun"  id="sunIcon"  class="w-5 h-5 hidden dark:block"></i>
+            <i data-lucide="moon" id="moonIcon" class="w-5 h-5 block dark:hidden"></i>
+          </button>
+          <button onclick="handleNavLogin()" id="navLoginBtn" class="hidden md:block text-xs font-black text-gray-600 dark:text-slate-400 hover:text-[#00843D] dark:hover:text-[#8DC63F] uppercase tracking-widest border-l border-gray-200 dark:border-slate-800 pl-4 transition-colors">
+            Sign In
+          </button>
+          
+          <!-- Unified Right Hand Controls on Mobile/Tablet -->
+          <div class="flex xl:hidden items-center gap-1 sm:gap-2">
+            <button onclick="handleNavLogin()" class="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-Ptclc-green dark:text-Ptclc-lightGreen" title="My Account">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </button>
+            <button onclick="setView('shop'); toggleCartDrawer(true)" class="relative p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-gray-500 dark:text-slate-400" title="Cart">
+              <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+              <span id="mobileCartBadge" class="absolute top-1 right-1 bg-Ptclc-green text-white text-[8px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Links -->
+    <div id="mobileQuickLinks" class="xl:hidden bg-Ptclc-green dark:bg-Ptclc-dark text-white py-2 px-4 overflow-x-auto whitespace-nowrap scrollbar-hide">
+      <div class="flex items-center gap-4 text-[10px] font-bold uppercase tracking-tight">
+        <span class="opacity-80">QUICK LINKS :</span>
+        <button class="hover:underline">Bill Payment Options</button>
+        <span class="opacity-40">|</span>
+        <button class="hover:underline">FAQs</button>
+        <span class="opacity-40">|</span>
+        <button class="hover:underline">Contact Us</button>
+      </div>
+    </div>
+
+    <!-- Desktop Sub Nav -->
+    <div id="subNav" class="hidden xl:block border-t border-gray-50 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/50">
+      <div class="max-w-7xl mx-auto px-4 flex items-center justify-center h-16 relative">
+        <div class="absolute left-1/2 -translate-x-1/2 flex items-center justify-center text-sm font-black uppercase tracking-wider text-gray-600 dark:text-slate-400 whitespace-nowrap">
+          <div class="flex space-x-8">
+            <button class="hover:text-Ptclc-green flex items-center gap-2">Telephone <i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+            <button class="hover:text-Ptclc-green flex items-center gap-2">Internet   <i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+            <button class="hover:text-Ptclc-green flex items-center gap-2">TV         <i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+            <button class="hover:text-Ptclc-green flex items-center gap-2">Devices    <i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+            <button class="hover:text-Ptclc-green text-sm font-black uppercase tracking-wider">Smart Home</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-5 absolute right-4 top-1/2 -translate-y-1/2">
+          <button onclick="setView('shop'); toggleCartDrawer(true)" class="relative group" title="Open Shopping Cart & Product Shop">
+            <i data-lucide="shopping-cart" class="w-5 h-5 text-gray-500 hover:text-Ptclc-green transition-colors"></i>
+            <span id="desktopCartBadge" class="absolute -top-1 -right-1 bg-Ptclc-lightGreen text-white text-[8px] w-3 h-3 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+          <div class="h-5 w-[1px] bg-gray-300 dark:border-slate-700"></div>
+          <div class="flex items-center bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-full px-3 py-1 shadow-sm">
+            <input type="text" placeholder="Search..." class="bg-transparent text-xs w-32 focus:w-40 transition-all outline-none text-gray-800 dark:text-slate-100"/>
+            <button onclick="setView('shop')" class="ml-3 p-2 rounded-full bg-Ptclc-green text-white hover:bg-[#0b6f2d] transition-all">
+              <i data-lucide="search" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Quick Links -->
+    <div id="quickLinks" class="hidden xl:block bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 py-2.5">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+        <span class="text-Ptclc-green dark:text-Ptclc-lightGreen">QUICK LINKS :</span>
+        <button class="hover:text-gray-900 dark:hover:text-slate-300">FAQs</button>
+        <span class="opacity-20">|</span>
+        <button class="hover:text-gray-900 dark:hover:text-slate-300">Contact Us</button>
+        <span class="opacity-20">|</span>
+        <button class="hover:text-gray-900 dark:hover:text-slate-300">Withholding Tax</button>
+        <span class="opacity-20">|</span>
+        <button class="hover:text-gray-900 dark:hover:text-slate-300">Media</button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-md xl:hidden cursor-pointer" onclick="toggleMobileMenu('close')" ontouchstart="toggleMobileMenu('close')">
+      <div class="absolute left-4 top-4 w-[80vw] max-w-[320px] h-[90vh] max-h-[640px] bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl shadow-2xl rounded-[2rem] overflow-hidden animate-slide-in-left border border-white/20 dark:border-slate-800 flex flex-col cursor-default" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
+        <div class="bg-Ptclc-green dark:bg-Ptclc-lightGreen/10 px-5 py-5 flex-shrink-0 flex items-center justify-between gap-4 border-b border-Ptclc-green/20">
+          <div class="flex items-center gap-3">
+            <img src="public/Ptclc_logo_new-removebg-preview.png" alt="Ptclc" class="h-12 w-auto object-contain logo-img">
+            <div>
+              <p class="text-white dark:text-slate-950 font-black uppercase tracking-[0.2em] text-sm">Ptclc</p>
+              <p class="text-white/80 dark:text-slate-700 text-xs">Menu</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white dark:text-slate-900 transition flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <nav class="flex-1 flex flex-col py-4 space-y-2 overflow-y-auto no-scrollbar px-2" aria-label="Mobile navigation">
+          <button onclick="setView('home');toggleMobileMenu()"     data-mobile-view="home"     class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="home"       class="w-5 h-5 text-Ptclc-green"></i><span>Home</span></button>
+          <button onclick="setView('business');toggleMobileMenu()" data-mobile-view="business" class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="briefcase"  class="w-5 h-5 text-Ptclc-green"></i><span>Business Solutions</span></button>
+          <button onclick="setView('shop');toggleMobileMenu()"     data-mobile-view="shop"     class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="shopping-bag" class="w-5 h-5 text-Ptclc-green"></i><span>Shop</span></button>
+          <button onclick="setView('support');toggleMobileMenu()"  data-mobile-view="support"  class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="life-buoy"   class="w-5 h-5 text-Ptclc-green"></i><span>Support</span></button>
+          <button onclick="setView('coverage');toggleMobileMenu()" data-mobile-view="coverage" class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="map-pin"     class="w-5 h-5 text-Ptclc-green"></i><span>Coverage Areas</span></button>
+          <button onclick="setView('careers');toggleMobileMenu()"  data-mobile-view="careers"  class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="users"       class="w-5 h-5 text-Ptclc-green"></i><span>Work at Ptclc</span></button>
+          <button onclick="setView('register');toggleMobileMenu()" data-mobile-view="register" class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="user-plus"   class="w-5 h-5 text-Ptclc-green"></i><span>Register</span></button>
+          <button onclick="setView('login');toggleMobileMenu()"    data-mobile-view="login"    class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="log-in"      class="w-5 h-5 text-Ptclc-green"></i><span>Sign In</span></button>
+          <button onclick="setView('feedback');toggleMobileMenu()" data-mobile-view="feedback" class="flex items-center gap-4 px-6 py-3 text-left text-base font-medium text-gray-700 dark:text-slate-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-900 border-l-4 border-transparent transition-all duration-200"><i data-lucide="message-square" class="w-5 h-5 text-Ptclc-green"></i><span>Feedback</span></button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main id="appMain" class="pt-[92px] xl:pt-[154px]"></main>
+
+  <!-- ═══ CART DRAWER OVERLAY ═══ -->
+  <div id="cartDrawerOverlay" class="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm invisible pointer-events-none transition-all duration-300" onclick="toggleCartDrawer(false)">
+    <div id="cartDrawerPanel" class="w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col translate-x-full transition-transform duration-300" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-Ptclc-green/10 text-Ptclc-green dark:text-Ptclc-lightGreen rounded-xl flex items-center justify-center">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-gray-805 dark:text-white uppercase tracking-wider text-sm">Shopping Cart</h3>
+            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Ptclc Premium Hub</p>
+          </div>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="p-2 bg-gray-50 dark:bg-slate-800 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <!-- Items Container -->
+      <div id="cartDrawerItems" class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+        <!-- Will be filled by renderCartDrawer() -->
+      </div>
+      
+      <!-- Footer -->
+      <div class="p-6 border-t border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/50">
+        <div class="flex justify-between items-center mb-6">
+          <span class="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">Estimated Total</span>
+          <span id="cartSubtotal" class="text-2xl font-black text-Ptclc-green dark:text-Ptclc-lightGreen">Rs. 0</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <button onclick="toggleCartDrawer(false)" class="h-12 border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-300 hover:bg-gray-55 dark:hover:bg-slate-800 rounded-xl transition text-xs font-black uppercase tracking-widest">
+            Continue Shop
+          </button>
+          <button onclick="checkoutCart()" class="h-12 bg-Ptclc-green text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-[#0a6b31] transition-all flex items-center justify-center gap-2 shadow-lg btn-premium">
+            Checkout <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer id="appFooter" class="bg-slate-950 text-slate-200 border-t border-slate-800 mt-20 transition-colors"></footer>
+
+  <!-- ═══ FLOATING TOOLS (WhatsApp & Chat Assistant) ═══ -->
+  <div class="fixed bottom-6 right-6 flex flex-col gap-4 z-[99999] pointer-events-auto">
+    <!-- WhatsApp Floating Action -->
+    <a href="https://wa.me/923312221218" target="_blank" class="wa-float w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-[0_8px_32px_rgba(37,211,102,0.3)] hover:scale-110 transition-all active:scale-95 duration-200" aria-label="Chat on WhatsApp">
+      <!-- Inlined High Resolution, Offline-Compliant WhatsApp Logo -->
+      <svg class="w-8 h-8 text-white fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2005/svg">
+        <path d="M12.003 21.003a9.006 9.006 0 0 1-4.582-1.254l-.329-.195-3.411.895.91-3.325-.213-.34a9.003 9.003 0 1 1 7.625 4.219zm0-19.006A10.005 10.005 0 0 0 2 12c0 2.05.617 3.96 1.688 5.56L2 22l4.576-1.2A10.005 10.005 0 1 0 12.003 2zm4.586 11.005c-.25-.125-1.48-.73-1.7-.812-.22-.082-.382-.123-.544.124-.162.246-.628.81-.77 1-.142.19-.284.215-.534.09A7.545 7.545 0 0 1 10.27 11.2a8.318 8.318 0 0 1-1.52-1.892c-.15-.25-.016-.386.11-.51L9.2 8.42c.1-.125.133-.21.2-.34.066-.134.033-.254-.017-.376-.05-.125-.544-1.31-.745-1.8-.2-.483-.413-.4-.564-.4h-.48a.92.92 0 0 0-.668.31C6.705 6.133 6 6.84 6 8.28c0 1.44 1.05 2.83 1.2 3.03.15.2 2.065 3.153 5.003 4.423.7.3 1.246.48 1.67.617.7.224 1.338.194 1.843.12.563-.083 1.73-.707 1.976-1.388.246-.68.246-1.264.173-1.385-.073-.12-.27-.197-.52-.323z"/>
+      </svg>
+    </a>
+    <!-- Dedicated AI Support Assistant Toggle -->
+    <button onclick="toggleChatbot()" id="chatToggleBtn" class="chatbot-toggle-btn w-14 h-14 bg-Ptclc-green dark:bg-Ptclc-lightGreen text-white dark:text-slate-900 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 border-2 border-white dark:border-slate-900 shadow-xl pointer-events-auto duration-200" title="Chat with Ptclc Assistant" aria-label="Toggle Chat Assistant">
+      <i data-lucide="message-square" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- ═══ CHATBOT PANEL ═══ -->
+  <div id="chatbotPanel" class="flex flex-col shadow-2xl">
+    <div id="chatbotHeader">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
+          <i data-lucide="bot" class="w-5 h-5 text-white lucide"></i>
+        </div>
+        <div>
+          <p class="text-white font-black text-sm">Ptclc Assistant</p>
+          <p class="text-white/70 text-[10px] flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-green-300 rounded-full inline-block animate-pulse"></span> Online
+          </p>
+        </div>
+      </div>
+      <button onclick="toggleChatbot()" class="text-white/70 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-5 h-5 lucide"></i>
+      </button>
+    </div>
+    <div id="chatMessages">
+      <div class="chat-msg-bot">👋 Hi! I'm the Ptclc Assistant. How can I help you today?<br><br>You can ask about:<br>• Internet plans<br>• Bill payment<br>• Technical support<br>• Coverage areas</div>
+    </div>
+    <div id="chatChips">
+      <button onclick="sendQuickReply('Internet Plans')" class="chat-chip">Internet Plans</button>
+      <button onclick="sendQuickReply('Pay Bill')"       class="chat-chip">Pay Bill</button>
+      <button onclick="sendQuickReply('Coverage')"       class="chat-chip">Coverage</button>
+      <button onclick="sendQuickReply('Contact Us')"     class="chat-chip">Contact Us</button>
+    </div>
+    <div id="chatbotInputArea">
+      <input id="chatInput" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+      <button id="chatSendBtn" onclick="sendChatMessage()">
+        <i data-lucide="send" class="w-4 h-4 lucide" style="color:white;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ FORGOT PASSWORD MODAL ═══ -->
+  <div id="forgotModal" onclick="closeForgotModal(event)">
+    <div class="glass-card rounded-[2rem] p-10 w-full max-w-md mx-4 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-Ptclc-green/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="key" class="w-8 h-8 text-Ptclc-green lucide"></i>
+        </div>
+        <h2 class="text-2xl font-black tracking-tight text-gray-900 dark:text-white">Reset Password</h2>
+        <p class="text-gray-400 text-sm mt-2">Enter your email and we'll send you a reset link.</p>
+      </div>
+      <div id="forgotStep1">
+        <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">Email Address</label>
+        <input id="forgotEmail" type="email" placeholder="user@example.com" class="w-full h-12 bg-gray-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl px-5 text-sm outline-none mb-5">
+        <button onclick="handleForgotSubmit()" class="w-full h-12 bg-Ptclc-green text-white rounded-full font-black uppercase tracking-widest text-sm hover:scale-105 active:scale-95 transition-all">Send Reset Link</button>
+      </div>
+      <div id="forgotStep2" class="hidden text-center">
+        <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="check-circle" class="w-7 h-7 text-Ptclc-green lucide"></i>
+        </div>
+        <p class="font-black text-gray-900 dark:text-white mb-2">Email Sent!</p>
+        <p class="text-sm text-gray-400 mb-6">Check your inbox for the password reset link.</p>
+        <button onclick="closeForgotModal()" class="h-11 px-8 bg-Ptclc-green text-white rounded-full font-black text-xs uppercase tracking-widest hover:scale-105 transition-all">Back to Login</button>
+      </div>
+      <button onclick="closeForgotModal()" class="mt-6 block text-center w-full text-xs font-bold text-gray-400 hover:text-gray-600 uppercase tracking-widest">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════
+       ALL SCRIPTS
+  ════════════════════════════════════════════════════════════ -->
+  <script>
+  /* ═══════════════════════════════════════════════════════════
+     ①  PREMIUM ANIMATION ENGINE
+  ═══════════════════════════════════════════════════════════ */
+  const _animObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        _animObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' });
+
+  function initAnimations() {
+    document.querySelectorAll('[data-anim]').forEach(el => {
+      el.classList.remove('in');
+      _animObserver.observe(el);
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ②  SCROLL PROGRESS BAR + NAVBAR GLASS
+  ═══════════════════════════════════════════════════════════ */
+  window.addEventListener('scroll', () => {
+    const bar = document.getElementById('Ptclc-progress');
+    if (bar) {
+      const max = document.body.scrollHeight - window.innerHeight;
+      bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    }
+    const nav = document.getElementById('navbar');
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+  }, { passive: true });
+
+  /* ═══════════════════════════════════════════════════════════
+     ③  PARALLAX ENGINE  (lightweight, rAF-based)
+  ═══════════════════════════════════════════════════════════ */
+  let _parallaxTick = false;
+  function _runParallax() {
+    document.querySelectorAll('[data-parallax]').forEach(el => {
+      const speed  = parseFloat(el.dataset.parallax) || 0.15;
+      const rect   = el.getBoundingClientRect();
+      const center = rect.top + rect.height / 2 - window.innerHeight / 2;
+      el.style.transform = `translateY(${center * speed}px)`;
+    });
+    _parallaxTick = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!_parallaxTick) {
+      requestAnimationFrame(_runParallax);
+      _parallaxTick = true;
+    }
+  }, { passive: true });
+
+  /* ═══════════════════════════════════════════════════════════
+     ④  APP STATE & DATA  (unchanged from original)
+  ═══════════════════════════════════════════════════════════ */
+  let currentView = 'home';
+  let isDarkMode  = localStorage.getItem('theme') === 'dark';
+  let heroIndex   = 0;
+  let heroTimer   = null;
+  let shopFilter  = 'All';
+  let shopSearch  = '';
+  let currentUser = JSON.parse(localStorage.getItem('Ptclc_session') || 'null');
+  let cart        = JSON.parse(localStorage.getItem('Ptclc_cart') || '[]');
+  let activeProductDetail = null;
+  let careersDeptFilter = 'All';
+  let careersSearch = '';
+  let careersUploadedResume = null;
+
+  function updateCartBadges() {
+    const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+    const dBadge = document.getElementById('desktopCartBadge');
+    const mBadge = document.getElementById('mobileCartBadge');
+    if (dBadge) {
+      dBadge.textContent = count;
+      if (count > 0) dBadge.classList.remove('hidden');
+    }
+    if (mBadge) {
+      mBadge.textContent = count;
+      if (count > 0) mBadge.classList.remove('hidden');
+    }
+    localStorage.setItem('Ptclc_cart', JSON.stringify(cart));
+  }
+
+  function addToCart(productId, event) {
+    if (event) event.stopPropagation();
+    const prod = PRODUCTS.find(p => p.id === productId);
+    if (!prod) return;
+    const existing = cart.find(item => item.product.id === productId);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({ product: prod, quantity: 1 });
+    }
+    updateCartBadges();
+    triggerToast(`Added ${prod.title} to cart successfully!`);
+    renderCartDrawer();
+    toggleCartDrawer(true);
+  }
+
+  function removeFromCart(productId, event) {
+    if (event) event.stopPropagation();
+    cart = cart.filter(item => item.product.id !== productId);
+    updateCartBadges();
+    renderCartDrawer();
+  }
+
+  function updateCartQty(productId, delta, event) {
+    if (event) event.stopPropagation();
+    const existing = cart.find(item => item.product.id === productId);
+    if (!existing) return;
+    existing.quantity += delta;
+    if (existing.quantity <= 0) {
+      cart = cart.filter(item => item.product.id !== productId);
+    }
+    updateCartBadges();
+    renderCartDrawer();
+  }
+
+  function checkoutCart() {
+    if (cart.length === 0) {
+      triggerToast('Your cart is empty');
+      return;
+    }
+    const total = cart.reduce((acc, item) => {
+      const p = parseFloat(item.product.price.replace(/,/g, ''));
+      return acc + (p * item.quantity);
+    }, 0);
+    showOrderModal(total);
+  }
+
+  function toggleCartDrawer(open) {
+    const drawer = document.getElementById('cartDrawerOverlay');
+    if (!drawer) return;
+    if (open) {
+      if (currentView !== 'shop') {
+        setView('shop');
+      }
+      drawer.classList.remove('invisible', 'pointer-events-none');
+      const panel = document.getElementById('cartDrawerPanel');
+      if (panel) {
+        panel.classList.remove('translate-x-full');
+      }
+      renderCartDrawer();
+    } else {
+      const panel = document.getElementById('cartDrawerPanel');
+      if (panel) {
+        panel.classList.add('translate-x-full');
+      }
+      setTimeout(() => {
+        drawer.classList.add('invisible', 'pointer-events-none');
+      }, 300);
+    }
+  }
+
+  function triggerToast(message) {
+    let t = document.getElementById('customToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'customToast';
+      t.className = 'fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-[#00843D] text-white font-bold px-8 py-4 rounded-2xl shadow-2xl tracking-wide border border-white/20 pointer-events-none opacity-0 transition-all duration-300 translate-y-4';
+      document.body.appendChild(t);
+    }
+    t.innerHTML = `<div class="flex items-center gap-3"><span class="w-2 h-2 bg-white rounded-full animate-ping"></span><span>${message}</span></div>`;
+    t.classList.remove('opacity-0', 'translate-y-4');
+    t.classList.add('opacity-100', 'translate-y-0');
+    setTimeout(() => {
+      t.classList.remove('opacity-100', 'translate-y-0');
+      t.classList.add('opacity-0', 'translate-y-4');
+    }, 3000);
+  }
+
+  function renderCartDrawer() {
+    const container = document.getElementById('cartDrawerItems');
+    if (!container) return;
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-96 text-center px-6">
+          <div class="w-20 h-20 bg-gray-50 dark:bg-slate-800/50 rounded-full flex items-center justify-center text-gray-400 mb-6">
+            <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+          </div>
+          <p class="text-sm font-black text-gray-800 dark:text-slate-100 uppercase tracking-widest mb-1">Your cart is empty</p>
+          <p class="text-xs text-gray-400 max-w-[200px]">Explore the Ptclc Shop and add products or subscriptions to get started.</p>
+        </div>
+      `;
+      document.getElementById('cartSubtotal').textContent = 'Rs. 0';
+      lucide.createIcons();
+      return;
+    }
+
+    let subtotal = 0;
+    container.innerHTML = cart.map(item => {
+      const priceVal = parseFloat(item.product.price.replace(/,/g, ''));
+      const itemTotal = priceVal * item.quantity;
+      subtotal += itemTotal;
+      return `
+        <div class="flex gap-4 p-4 border-b border-gray-100 dark:border-slate-800/80 items-center hover:bg-gray-50 dark:hover:bg-slate-900/40 rounded-2xl transition-all">
+          <div class="w-16 h-16 bg-gray-50 dark:bg-slate-800/50 rounded-xl flex items-center justify-center p-2 flex-shrink-0">
+            <img src="${item.product.image}" class="max-w-full max-h-full object-contain">
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[10px] font-black uppercase tracking-wider text-Ptclc-green dark:text-[#8DC63F] mb-0.5">${item.product.tag}</p>
+            <h4 class="text-sm font-black text-gray-800 dark:text-white truncate" title="${item.product.title}">${item.product.title}</h4>
+            <p class="text-xs font-bold text-gray-500 mt-1">Rs. ${item.product.price} <span class="text-[10px] text-gray-400 font-medium">/ ea</span></p>
+          </div>
+          <div class="flex flex-col items-end gap-2 pr-1 text-right">
+            <button onclick="removeFromCart(${item.product.id}, event)" class="p-1 text-gray-400 hover:text-red-500 transition-colors" title="Delete">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-2 bg-gray-100 dark:bg-slate-800 rounded-lg p-1">
+              <button onclick="updateCartQty(${item.product.id}, -1, event)" class="w-5 h-5 flex items-center justify-center bg-white dark:bg-slate-700 text-xs font-bold rounded shadow-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-600 transition-all">-</button>
+              <span class="text-xs font-black min-w-[12px] text-center">${item.quantity}</span>
+              <button onclick="updateCartQty(${item.product.id}, 1, event)" class="w-5 h-5 flex items-center justify-center bg-white dark:bg-slate-700 text-xs font-bold rounded shadow-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-600 transition-all">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    document.getElementById('cartSubtotal').textContent = 'Rs. ' + subtotal.toLocaleString();
+    lucide.createIcons();
+  }
+
+  function showProductDetail(productId) {
+    const p = PRODUCTS.find(prod => prod.id === productId);
+    if (!p) return;
+    activeProductDetail = p;
+    
+    let m = document.getElementById('productDetailModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'productDetailModal';
+      m.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300';
+      document.body.appendChild(m);
+    }
+    
+    m.innerHTML = `
+      <div class="bg-white dark:bg-slate-900 rounded-[3rem] w-full max-w-4xl p-6 md:p-10 shadow-3xl border border-gray-100 dark:border-slate-800 m-4 transform scale-95 transition-all duration-300 relative text-left">
+        <button onclick="closeProductModal()" class="absolute top-6 right-6 p-2.5 bg-gray-100 dark:bg-slate-800 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mt-4 items-center">
+          <div class="bg-gray-50 dark:bg-slate-800/55 rounded-3xl p-8 flex items-center justify-center aspect-[1.1] relative border border-gray-150 dark:border-slate-800">
+            <img src="${p.image}" class="max-w-full max-h-[85%] object-contain hover:scale-105 transition-all">
+            ${p.badge ? `<span class="absolute top-6 left-6 bg-Ptclc-lightGreen text-white text-[9px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-widest shadow-md">${p.badge}</span>` : ''}
+          </div>
+          
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-2.5 h-2.5 bg-Ptclc-lightGreen rounded-full"></span>
+              <span class="text-xs font-black text-Ptclc-green dark:text-[#8DC63F] uppercase tracking-[0.2em]">${p.tag}</span>
+            </div>
+            
+            <h2 class="text-3xl font-black text-gray-900 dark:text-white uppercase tracking-wide leading-tight mb-4">${p.title}</h2>
+            
+            <div class="flex items-center gap-2 mb-6 text-yellow-500 font-bold text-sm">
+              <div class="flex"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+              <span class="text-semibold text-gray-550 dark:text-gray-400 text-xs">(4.9 out of 5 from 180+ reviews)</span>
+            </div>
+            
+            <p class="text-sm text-gray-500 dark:text-gray-300 leading-relaxed mb-6 font-medium">${p.detail}</p>
+            
+            <div class="bg-gray-50 dark:bg-slate-800/50 rounded-2xl p-5 mb-8 flex justify-between items-center border border-gray-100 dark:border-slate-800/80">
+              <div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Subscription Charges</span>
+                <span class="text-2xl font-black text-Ptclc-green dark:text-Ptclc-lightGreen">Rs. ${p.price} <span class="text-[11px] font-bold text-gray-400 uppercase tracking-widest">/ month</span></span>
+              </div>
+              <span class="text-[10px] bg-Ptclc-green/10 dark:bg-Ptclc-lightGreen/10 text-Ptclc-green dark:text-Ptclc-lightGreen border border-Ptclc-green/20 px-3 py-1.5 rounded-full font-bold uppercase tracking-widest">Active Pack</span>
+            </div>
+
+            <div class="space-y-4 text-xs font-bold text-gray-500 dark:text-gray-400 mb-8 border-t border-gray-100 dark:border-slate-800 pt-6">
+              <div class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-Ptclc-green"></i> <span>24/7 Premium Hotline & Priority Installation within 48 hours</span></div>
+              <div class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-Ptclc-green"></i> <span>No hidden or setup fees & taxes fully calculated</span></div>
+              <div class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-Ptclc-green"></i> <span>Compatible with general router and landline configurations</span></div>
+            </div>
+            
+            <div class="flex gap-4">
+              <button onclick="addToCart(${p.id}, event); closeProductModal();" class="flex-grow h-14 bg-Ptclc-green text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-[#0a6b31] transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-premium">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+              </button>
+              <button onclick="closeProductModal()" class="px-6 border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 rounded-xl transition font-black text-xs uppercase tracking-widest">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    m.classList.remove('opacity-0', 'pointer-events-none');
+    setTimeout(() => {
+      m.firstElementChild.classList.remove('scale-95');
+      m.firstElementChild.classList.add('scale-100');
+    }, 10);
+    lucide.createIcons();
+  }
+
+  function closeProductModal() {
+    const m = document.getElementById('productDetailModal');
+    if (!m) return;
+    const inner = m.firstElementChild;
+    if (inner) {
+      inner.classList.add('scale-95');
+      inner.classList.remove('scale-100');
+    }
+    setTimeout(() => {
+      m.classList.add('opacity-0', 'pointer-events-none');
+    }, 200);
+  }
+
+  function showOrderModal(total) {
+    let m = document.getElementById('orderModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'orderModal';
+      m.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300';
+      document.body.appendChild(m);
+    }
+    m.innerHTML = `
+      <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl border border-gray-100 dark:border-slate-800 m-4 transform scale-95 transition-all duration-300 flex flex-col items-center text-center">
+        <div class="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/30 text-[#00843D] dark:text-[#8DC63F] rounded-full flex items-center justify-center mb-6 shadow-lg">
+          <i data-lucide="check-circle" class="w-10 h-10 animate-bounce"></i>
+        </div>
+        <h3 class="text-2xl font-black text-gray-800 dark:text-white mb-2 uppercase tracking-wide">Secure Checkout</h3>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-8 max-w-xs">You are subscribing to Pakistan's premier digital services. Enter your contact details below to finalize.</p>
+        
+        <form onsubmit="handleOrderSubmit(event)" class="w-full space-y-4">
+          <input type="hidden" id="orderTotal" value="${total}">
+          <div class="relative">
+            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+            <input id="orderName" type="text" placeholder="Full Name" required class="w-full h-12 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+          </div>
+          <div class="relative">
+            <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+            <input id="orderPhone" type="tel" placeholder="Phone Number (e.g. 03xx xxxxxxx)" required class="w-full h-12 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+          </div>
+          <div class="relative">
+            <i data-lucide="map-pin" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+            <input id="orderAddress" type="text" placeholder="Delivery / Target Installation Address" required class="w-full h-12 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+          </div>
+          <div class="bg-gray-50 dark:bg-slate-800/50 rounded-2xl p-4 flex justify-between items-center text-left border border-gray-100 dark:border-slate-800/80 w-full">
+            <div>
+              <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Total Subtotal</span>
+              <span class="text-lg font-black text-Ptclc-green dark:text-Ptclc-lightGreen">Rs. ${total.toLocaleString()}</span>
+            </div>
+            <span class="text-[9px] font-black bg-Ptclc-green/10 dark:bg-Ptclc-lightGreen/10 text-Ptclc-green dark:text-Ptclc-lightGreen px-3 py-1.5 rounded-full uppercase tracking-widest border border-Ptclc-green/20">Secure Pay</span>
+          </div>
+          
+          <button type="submit" class="w-full h-14 bg-Ptclc-green text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-[#0a6b31] transition-all duration-300 flex items-center justify-center gap-3">
+            <i data-lucide="truck" class="w-4 h-4"></i> Place Order
+          </button>
+          <button type="button" onclick="closeOrderModal()" class="w-full py-2.5 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 transition-all font-bold uppercase tracking-widest">
+            Cancel
+          </button>
+        </form>
+      </div>
+    `;
+    m.classList.remove('opacity-0', 'pointer-events-none');
+    setTimeout(() => {
+      m.firstElementChild.classList.remove('scale-95');
+      m.firstElementChild.classList.add('scale-100');
+    }, 10);
+    lucide.createIcons();
+  }
+
+  function closeOrderModal() {
+    const m = document.getElementById('orderModal');
+    if (!m) return;
+    const inner = m.firstElementChild;
+    if (inner) {
+      inner.classList.add('scale-95');
+      inner.classList.remove('scale-100');
+    }
+    setTimeout(() => {
+      m.classList.add('opacity-0', 'pointer-events-none');
+    }, 200);
+  }
+
+  function handleOrderSubmit(event) {
+    event.preventDefault();
+    const name = document.getElementById('orderName').value.trim();
+    const phone = document.getElementById('orderPhone').value.trim();
+    const address = document.getElementById('orderAddress').value.trim();
+    
+    closeOrderModal();
+    toggleCartDrawer(false);
+    
+    cart = [];
+    updateCartBadges();
+    
+    let success = document.createElement('div');
+    success.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md';
+    success.innerHTML = `
+      <div class="bg-white dark:bg-slate-900 rounded-[3rem] w-full max-w-lg p-10 shadow-3xl text-center border border-white/10 m-4 relative">
+        <button onclick="this.parentElement.parentElement.remove()" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <div class="w-24 h-24 bg-Ptclc-green/10 dark:bg-[#8DC63F]/10 text-Ptclc-green dark:text-Ptclc-lightGreen rounded-full flex items-center justify-center mb-8 mx-auto ring-4 ring-Ptclc-green/20">
+          <i data-lucide="shield-check" class="w-12 h-12"></i>
+        </div>
+        <span class="text-xs font-black bg-Ptclc-green/15 text-Ptclc-green dark:text-Ptclc-lightGreen px-4 py-2 rounded-full uppercase tracking-widest border border-Ptclc-green/20 mb-4 inline-block">Order Confirmed</span>
+        <h2 class="text-3xl font-black text-gray-800 dark:text-white mb-2 leading-tight uppercase tracking-tight">Shukriya, ${name}!</h2>
+        <p class="text-sm text-gray-500 max-w-sm mx-auto mb-8 font-medium">Your request has been filed under ID #Ptclc-${Math.floor(100000 + Math.random() * 900000)}. Our installation team will contact you in 24 hours at <span class="font-bold text-gray-800 dark:text-white">${phone}</span>.</p>
+        
+        <div class="bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 text-left space-y-3 border border-gray-100 dark:border-slate-800 mb-8 max-w-md mx-auto">
+          <div class="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest w-full"><span class="font-bold text-gray-700 dark:text-slate-300">Subscriber:</span><span>${name}</span></div>
+          <div class="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest w-full"><span class="font-bold text-gray-700 dark:text-slate-300">Contact No:</span><span>${phone}</span></div>
+          <div class="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest w-full"><span class="font-bold text-gray-700 dark:text-slate-300">Deliver To:</span><span class="truncate max-w-[200px]" title="${address}">${address}</span></div>
+          <div class="h-[1px] bg-gray-200 dark:bg-slate-700 w-full"></div>
+          <div class="flex justify-between items-baseline w-full"><span class="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider">Method:</span><span class="text-sm font-black text-Ptclc-green dark:text-Ptclc-lightGreen uppercase tracking-wider">Cash on Install / Bill Sync</span></div>
+        </div>
+        
+        <button onclick="this.parentElement.parentElement.remove()" class="btn-premium bg-Ptclc-green text-white px-10 py-4 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#0a6b31] transition-all">
+          Back to Store
+        </button>
+      </div>
+    `;
+    document.body.appendChild(success);
+    lucide.createIcons();
+  }
+
+  function getUsers()       { return JSON.parse(localStorage.getItem('Ptclc_users') || '[]'); }
+  function saveUsers(users) { localStorage.setItem('Ptclc_users', JSON.stringify(users)); }
+
+  function updateNavLoginBtn() {
+    const btn = document.getElementById('navLoginBtn');
+    if (!btn) return;
+    btn.textContent = currentUser ? currentUser.firstName + ' ▾' : 'Sign In';
+  }
+  function handleNavLogin() { setView(currentUser ? 'welcome' : 'login'); }
+
+  const HERO_IMAGES = [
+    "public/coverage-banner.png",
+    "public/hero-banner-1.jpg","public/hero-banner-2.jpg","public/hero-banner-3.jpg",
+    "public/hero-banner-4.jpg","public/hero-banner-5.jpg","public/hero-banner-6.jpg",
+    "public/hero-banner-7.jpg","public/hero-banner-8.jpg"
+  ];
+
+  const PRODUCTS = [
+    { id:1,  tag:"Telephone",   title:"Mobile Light",                detail:"350 Mobile Minutes with reliable voice service",         price:"350",     image:"public/(Wireline)%20Mobile%20Light.jpg",                                  badge:"Hot" },
+    { id:2,  tag:"Telephone",   title:"Mobile Plus",                 detail:"700 Mobile Minutes with extra data benefits",            price:"600",     image:"public/(Wireline)%20Mobile%20Plus.jpg" },
+    { id:3,  tag:"Telephone",   title:"Mobile Supreme",              detail:"1200 Mobile Minutes with premium talk benefits",         price:"1,000",   image:"public/(Wireline)%20Mobile%20Supreme.jpg",                                badge:"Premium" },
+    { id:4,  tag:"Internet",    title:"Flash Fiber 50Mbps",          detail:"High speed reliable internet ideal for homes",           price:"3,499",   image:"public/01-50%20Mbps.png" },
+    { id:5,  tag:"Internet",    title:"Flash Fiber 100Mbps",         detail:"Ultra-fast fiber for streaming & gaming",                price:"4,999",   image:"public/01-100%20Mbps.png",                                                badge:"Fastest" },
+    { id:6,  tag:"Internet",    title:"Flash Fiber 10Mbps",          detail:"Affordable internet for basic browsing",                 price:"1,199",   image:"public/10%20Mbps.png" },
+    { id:7,  tag:"Internet",    title:"Flash Fiber 20Mbps",          detail:"Smooth browsing and video calling",                      price:"1,799",   image:"public/20%20Mbps.png" },
+    { id:8,  tag:"Internet",    title:"Flash Fiber 30Mbps",          detail:"Better speed for families and streaming",                price:"2,499",   image:"public/30%20Mbps.png" },
+    { id:9,  tag:"Smart Home",  title:"3 in 1 Smart Gateway",        detail:"Zigbee + Bluetooth smart home gateway",                  price:"12,499",  image:"public/3%20in%201%20Smart%20Gateway%20Zigbee%20(With%20BT%20Mesh).jpg", badge:"New" },
+    { id:10, tag:"Smart Home",  title:"4 Gang+1 Fan Smart Switch",   detail:"White smart switch for lights and fan control",          price:"2,999",   image:"public/images.jpg4 Gang+1 Fan Smart Switch - White.png" },
+    { id:11, tag:"Smart Home",  title:"9 Watt RGB Bulb",             detail:"Color-changing smart LED bulb",                          price:"1,199",   image:"public/9%20%20watt%20bulb%20-%20RGB.png" },
+    { id:12, tag:"Smart Home",  title:"24W Atmospheric RGB Light",   detail:"Mood lighting with full RGB control",                    price:"3,499",   image:"public/24W%20Atmospheric%20light%20-%20RGB.png" },
+    { id:13, tag:"Devices",     title:"Split AC 5 Ton",              detail:"Efficient cooling with smart control",                   price:"85,999",  image:"public/Ac5.jpg" },
+    { id:14, tag:"Devices",     title:"Split AC 10 Ton",             detail:"Powerful cooling for large rooms",                       price:"129,999", image:"public/AC10.jpg" },
+    { id:15, tag:"Security",    title:"AI Face Detection Door Lock", detail:"Video doorbell with face detection security",            price:"18,999",  image:"public/AI%20Face%20Detection%20Door%20Lock%20with%20Video%20Door%20Bell.jpg" },
+    { id:16, tag:"Shoq TV",     title:"Shoq TV Entertainment Pack",  detail:"Access top entertainment and movie channels in HD",      price:"350",     image:"public/Shoq%20TV%20(1).jpeg" },
+    { id:17, tag:"Shoq TV",     title:"Shoq TV Sports Pack",         detail:"Live sports and premium channels for fans",              price:"450",     image:"public/Shoq%20TV%20(4).jpeg" },
+    { id:18, tag:"Add-ons",     title:"Static IP",                   detail:"Dedicated IP address for hosting and security",          price:"500",     image:"public/hero-banner-1.jpg" }
+  ];
+
+  const BUSINESS_UNITS = [
+    { title:"DaaS",             icon:"cloud" },
+    { title:"Connectivity",     icon:"network" },
+    { title:"Cloud & Digital",  icon:"database" },
+    { title:"Managed Services", icon:"settings" },
+    { title:"Security",         icon:"shield" },
+    { title:"IT Solutions",     icon:"monitor" },
+    { title:"ONet",             icon:"globe" }
+  ];
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑤  CORE NAVIGATION
+  ═══════════════════════════════════════════════════════════ */
+  function setView(view) {
+    currentView = view;
+    clearInterval(heroTimer);
+    renderView();
+    updateNavStyles();
+    updateNavLoginBtn();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  function toggleDarkMode() { isDarkMode = !isDarkMode; applyTheme(); }
+  function applyTheme() {
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+  }
+
+  function toggleMobileMenu(action) {
+    const el = document.getElementById('mobileMenu');
+    if (!el) return;
+    if (action === 'close') {
+      el.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    } else if (action === 'open') {
+      el.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    } else {
+      const isHidden = el.classList.toggle('hidden');
+      if (isHidden) {
+        document.body.classList.remove('overflow-hidden');
+      } else {
+        document.body.classList.add('overflow-hidden');
+      }
+    }
+  }
+
+  function updateNavStyles() {
+    document.getElementById('appMain').className = 'pt-[92px] xl:pt-[164px]';
+    
+    // Update desktop navigation buttons
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      const view = btn.getAttribute('data-view');
+      if (view === currentView) {
+        btn.classList.remove('text-gray-700', 'dark:text-slate-200', 'border-transparent');
+        btn.classList.add('text-[#00843D]', 'dark:text-[#8DC63F]', 'border-[#00843D]', 'dark:border-[#8DC63F]', 'font-black');
+      } else {
+        btn.classList.add('text-gray-700', 'dark:text-slate-200', 'border-transparent');
+        btn.classList.remove('text-[#00843D]', 'dark:text-[#8DC63F]', 'border-[#00843D]', 'dark:border-[#8DC63F]', 'font-black');
+      }
+    });
+
+    // Update mobile navigation buttons
+    document.querySelectorAll('[data-mobile-view]').forEach(btn => {
+      const view = btn.getAttribute('data-mobile-view');
+      if (view === currentView) {
+        btn.classList.add('bg-Ptclc-green/10', 'dark:bg-Ptclc-lightGreen/10', 'border-Ptclc-green', 'text-Ptclc-green', 'dark:text-Ptclc-lightGreen', 'font-bold');
+        btn.classList.remove('border-transparent', 'text-gray-700', 'dark:text-slate-200');
+      } else {
+        btn.classList.remove('bg-Ptclc-green/10', 'dark:bg-Ptclc-lightGreen/10', 'border-Ptclc-green', 'text-Ptclc-green', 'dark:text-Ptclc-lightGreen', 'font-bold');
+        btn.classList.add('border-transparent', 'text-gray-700', 'dark:text-slate-200');
+      }
+    });
+  }
+
+  function renderView() {
+    const container = document.getElementById('appMain');
+    switch(currentView) {
+      case 'home':     renderHome(container);     break;
+      case 'shop':     renderShop(container);     break;
+      case 'business': renderBusiness(container); break;
+      case 'support':  renderSupport(container);  break;
+      case 'coverage': renderCoverage(container); break;
+      case 'careers':  renderCareers(container);  break;
+      case 'login':    renderLogin(container);     break;
+      case 'register': renderRegister(container); break;
+      case 'welcome':  renderWelcome(container);  break;
+      case 'feedback': renderFeedback(container); break;
+    }
+    lucide.createIcons();
+    renderFooter();
+    setTimeout(initAnimations, 40);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑥  HOME VIEW  — animated version
+  ═══════════════════════════════════════════════════════════ */
+  function renderHome(el) {
+    el.innerHTML = `
+      <!-- HERO -->
+      <section class="relative w-full overflow-hidden bg-white dark:bg-slate-950 h-[160px] min-[400px]:h-[220px] sm:h-[320px] md:h-[400px] lg:h-[480px] xl:h-[540px] 2xl:h-[600px] transition-all duration-300">
+        <div id="heroSlider" class="absolute inset-0 w-full h-full"></div>
+        <!-- bottom seamless fade overlay to blend the banner with the below section smoothly -->
+        <div class="absolute inset-x-0 bottom-0 h-12 sm:h-24 bg-gradient-to-t from-gray-600 dark:from-slate-900 to-transparent pointer-events-none z-10 transition-colors duration-500"></div>
+        <button onclick="prevHero()" class="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/20 hover:bg-Ptclc-green text-white rounded-full transition-all z-20 hover:scale-110" aria-label="Previous Slide">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <button onclick="nextHero()" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/20 hover:bg-Ptclc-green text-white rounded-full transition-all z-20 hover:scale-110" aria-label="Next Slide">
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <div id="heroDots" class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 flex gap-3 z-20"></div>
+      </section>
+
+      <!-- OFFERS GRID -->
+      <section class="py-12 bg-gray-600 dark:bg-slate-900 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="text-center mb-10" data-anim="fade-up">
+            <p class="text-[#8DC63F] text-sm font-bold uppercase tracking-widest mb-2">Checkout our</p>
+            <h2 class="text-white text-4xl font-bold">Latest Offers</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            ${[
+              { icon:'monitor',    label:'Shoq TV'   },
+              { icon:'wifi',       label:'Internet'  },
+              { icon:'plus-square',label:'Add-ons'   },
+              { icon:'phone',      label:'Telephone' },
+              { icon:'hard-drive', label:'Devices'   }
+            ].map((item, i) => `
+              <div onclick="setView('shop')" data-anim="zoom-in" data-delay="${100 + i*80}"
+                class="offer-icon-card group bg-black rounded-2xl p-6 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-[#8DC63F] border border-transparent h-36 md:h-44 ${i===4?'col-span-2 sm:col-span-1 md:col-span-1':''}">
+                <div class="text-[#8DC63F] group-hover:scale-110 transition-transform">
+                  <i data-lucide="${item.icon}" class="w-10 h-10"></i>
+                </div>
+                <span class="text-white text-[10px] md:text-xs font-bold uppercase tracking-widest">${item.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED PRODUCTS -->
+      <section class="py-20 bg-gray-50 dark:bg-slate-900 transition-colors">
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+            <div class="flex items-center gap-6" data-anim="slide-left">
+              <div class="h-10 w-2 bg-Ptclc-lightGreen rounded-full"></div>
+              <div>
+                <h3 class="text-Ptclc-lightGreen text-xs font-black uppercase tracking-[0.2em] mb-1">Explore Store</h3>
+                <h2 class="text-3xl font-black tracking-tight">Featured Products</h2>
+              </div>
+            </div>
+            <button onclick="setView('shop')" data-anim="slide-right" class="group flex items-center gap-2 text-Ptclc-green dark:text-Ptclc-lightGreen font-black text-xs uppercase tracking-widest hover:gap-4 transition-all">
+              View Full Store <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${PRODUCTS.slice(0,4).map((p, i) => `
+              <div onclick="setView('shop')" data-anim="zoom-in" data-delay="${i * 100}"
+                class="hover-lift group bg-white dark:bg-slate-950 rounded-2xl overflow-hidden shadow-lg cursor-pointer border border-transparent dark:border-slate-800">
+                <div class="aspect-[1.6] relative overflow-hidden bg-gray-50 dark:bg-slate-800 p-3 img-zoom">
+                  <img src="${p.image}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700">
+                  ${p.badge ? `<span class="absolute top-3 left-3 bg-Ptclc-lightGreen text-white text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg">${p.badge}</span>` : ''}
+                </div>
+                <div class="p-4">
+                  <div class="text-[9px] font-black text-Ptclc-green dark:text-Ptclc-lightGreen uppercase tracking-widest mb-1">${p.tag}</div>
+                  <h3 class="text-sm font-black mb-1 line-clamp-1">${p.title}</h3>
+                  <div class="flex items-baseline gap-1 mt-4">
+                    <span class="text-xl font-black text-Ptclc-green dark:text-Ptclc-lightGreen">Rs.${p.price}</span>
+                    <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">/ Month*</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- BUSINESS SECTION -->
+      <section class="py-24 bg-white dark:bg-slate-950 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="flex flex-col lg:flex-row items-center gap-16">
+            <div class="flex-1">
+              <div class="flex items-center gap-6 mb-8" data-anim="slide-left">
+                <div class="h-10 w-2 bg-Ptclc-lightGreen rounded-full"></div>
+                <h3 class="text-Ptclc-lightGreen text-xs font-black uppercase tracking-[0.2em]">Business Solutions</h3>
+              </div>
+              <h2 data-anim="slide-left" data-delay="100" class="text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight">Scale your enterprise with<br class="hidden xl:block"> Ptclc Business.</h2>
+              <p data-anim="slide-left" data-delay="200" class="text-gray-500 dark:text-slate-400 text-lg mb-12 leading-relaxed">From cloud computing to managed security, we provide the backbone for Pakistan's digital economy.</p>
+              <div class="grid grid-cols-2 gap-6">
+                ${BUSINESS_UNITS.slice(0,4).map((u, i) => `
+                  <div data-anim="fade-up" data-delay="${200 + i*80}"
+                    class="flex items-center gap-4 p-4 rounded-2xl bg-gray-50 dark:bg-slate-900 border border-transparent hover:border-Ptclc-lightGreen/20 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-Ptclc-green">
+                      <i data-lucide="${u.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-black uppercase tracking-widest">${u.title}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <button onclick="setView('business')" data-anim="fade-up" data-delay="500"
+                class="btn-premium mt-12 bg-Ptclc-green text-white px-10 py-5 rounded-full font-black text-sm uppercase tracking-[0.2em] shadow-xl shadow-Ptclc-green/20 hover:scale-105 active:scale-95 transition-all">
+                Explore All Solutions
+              </button>
+            </div>
+            <div class="flex-1 relative" data-anim="slide-right" data-delay="150">
+              <div class="absolute inset-0 bg-Ptclc-lightGreen/20 blur-[120px] rounded-full" data-parallax="0.08"></div>
+              <img src="public/coverage-banner.png" class="relative z-10 w-full rounded-[3rem] shadow-2xl skew-y-2 hover:skew-y-0 transition-transform duration-700">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRESS RELEASES -->
+      <section class="py-20 bg-gray-50 dark:bg-slate-900 transition-colors">
+        <div class="max-w-7xl mx-auto px-4">
+          <h2 data-anim="fade-up" class="text-3xl font-black mb-10 tracking-tight">Latest Press Releases</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${[
+              { title:"Ptclc Group back into profits with Rs. 3.1 billion bottom-line in Q1 2026",           date:"21-04-2026", image:"public/Ptclcgroupbackintoprofitswithrs.3.1billionbottomlineinq12026.jpg",          subtitle:"Press Releases" },
+              { title:"Ptclc & Ufone Applaud Pakistan Hockey Team's Historic World Cup Qualification",       date:"06-03-2026", image:"public/Ptclcufoneapplaudpakistanhockeyteamshistoricworldcupqualification.jpeg",   subtitle:"Press Releases" },
+              { title:"Ptclc Achieves Strong Financial Results with Significant YoY Growth during 2025",     date:"24-02-2026", image:"public/Ptclc_logo_new.jpg",                                                        subtitle:"Press Releases", logo:true }
+            ].map((post, i) => `
+              <div data-anim="fade-up" data-delay="${i * 120}"
+                class="press-card group cursor-pointer bg-white dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-xl border border-gray-100 dark:border-slate-700 transition-all">
+                <div class="relative aspect-[16/9] overflow-hidden ${post.logo?'bg-white':'bg-gray-50 dark:bg-slate-900'} img-zoom">
+                  <img src="${post.image}" class="w-full h-full ${post.logo?'object-contain p-8':'object-cover'} transition-transform duration-700">
+                </div>
+                <div class="p-6">
+                  <p class="text-[10px] uppercase tracking-[0.35em] font-black text-Ptclc-green mb-4">${post.subtitle}</p>
+                  <h4 class="text-xl font-black mb-4 leading-tight text-gray-900 dark:text-white">${post.title}</h4>
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="text-[10px] uppercase tracking-[0.35em] text-gray-400">${post.date}</p>
+                    <span class="inline-flex items-center justify-center h-10 w-10 rounded-full bg-Ptclc-green text-white shadow-lg group-hover:scale-110 transition-transform">
+                      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE HOME FEEDBACK HUB -->
+      <section class="py-20 bg-white dark:bg-slate-950 transition-colors">
+        <div class="max-w-4xl mx-auto px-4">
+          <div class="glass-card rounded-[3rem] p-8 md:p-12 shadow-2xl border border-gray-100 dark:border-slate-800" data-anim="zoom-in">
+            <div class="text-center mb-8">
+              <span class="text-Ptclc-green dark:text-Ptclc-lightGreen text-xs font-black uppercase tracking-[0.35em] mb-2 block">Your feedback fuels us</span>
+              <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tight">How is your experience with Ptclc?</h2>
+              <p class="text-gray-500 dark:text-slate-400 text-sm mt-2 max-w-lg mx-auto">We are committed to delivering prime quality services. Leave a rating and tell us how we can do better!</p>
+            </div>
+
+            <form onsubmit="handleHomeFeedback(event)" class="space-y-6">
+              <!-- Interactive Rating Stars -->
+              <div class="flex flex-col items-center justify-center gap-2 py-2">
+                <input type="hidden" id="homeFeedbackStars" value="5">
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="setHomeFeedbackRating(1)" id="homeStar-1" class="text-amber-400 hover:scale-125 transition-transform duration-200" title="1 Star">
+                    <i data-lucide="star" class="w-10 h-10 fill-amber-400"></i>
+                  </button>
+                  <button type="button" onclick="setHomeFeedbackRating(2)" id="homeStar-2" class="text-amber-400 hover:scale-125 transition-transform duration-200" title="2 Stars">
+                    <i data-lucide="star" class="w-10 h-10 fill-amber-400"></i>
+                  </button>
+                  <button type="button" onclick="setHomeFeedbackRating(3)" id="homeStar-3" class="text-amber-400 hover:scale-125 transition-transform duration-200" title="3 Stars">
+                    <i data-lucide="star" class="w-10 h-10 fill-amber-400"></i>
+                  </button>
+                  <button type="button" onclick="setHomeFeedbackRating(4)" id="homeStar-4" class="text-amber-400 hover:scale-125 transition-transform duration-200" title="4 Stars">
+                    <i data-lucide="star" class="w-10 h-10 fill-amber-400"></i>
+                  </button>
+                  <button type="button" onclick="setHomeFeedbackRating(5)" id="homeStar-5" class="text-amber-400 hover:scale-125 transition-transform duration-200" title="5 Stars">
+                    <i data-lucide="star" class="w-10 h-10 fill-amber-400"></i>
+                  </button>
+                </div>
+                <div id="homeStarResponseText" class="text-center font-bold text-xs uppercase tracking-wider text-amber-500 min-h-[16px] animate-pulse">Excellent (5/5) - Wow! Thank you for the prime rating!</div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="relative">
+                  <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                  <input id="homeFeedbackName" type="text" placeholder="Your Full Name" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-900 rounded-2xl outline-none text-sm border border-transparent focus:border-Ptclc-green text-gray-800 dark:text-slate-100 transition-all">
+                </div>
+                <div class="relative">
+                  <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                  <input id="homeFeedbackEmail" type="email" placeholder="Your Email Address" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-900 rounded-2xl outline-none text-sm border border-transparent focus:border-Ptclc-green text-gray-800 dark:text-slate-100 transition-all">
+                </div>
+              </div>
+              <div class="relative">
+                <i data-lucide="message-square" class="absolute left-4 top-4 text-gray-400 w-4 h-4"></i>
+                <textarea id="homeFeedbackMessage" rows="3" placeholder="Write your feedback or suggestions here..." required class="w-full pl-11 pr-5 py-3.5 bg-gray-50 dark:bg-slate-900 rounded-2xl outline-none text-sm border border-transparent focus:border-Ptclc-green text-gray-800 dark:text-slate-100 transition-all resize-none"></textarea>
+              </div>
+
+              <div id="homeFeedbackSuccess" class="hidden text-green-600 text-xs font-bold px-4 py-3 bg-green-50 dark:bg-green-900/10 rounded-2xl text-center border border-green-200/30">
+                🎉 Thank you for your feedback! We will use it to continuously improve.
+              </div>
+
+              <button type="submit" class="btn-premium w-full bg-Ptclc-green hover:bg-[#007335] text-white h-14 rounded-full font-black uppercase tracking-[0.2em] shadow-xl shadow-Ptclc-green/20 hover:scale-[1.02] active:scale-95 transition-all">
+                Submit Experience
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPORT PROMO -->
+      <section class="relative overflow-hidden py-20">
+        <div class="absolute inset-0" data-parallax="0.12">
+          <img src="public/support-bg.jpg" alt="Support background" class="w-full h-full object-cover brightness-75">
+          <div class="absolute inset-0 bg-emerald-900/65"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4">
+          <div class="rounded-[3rem] p-12 lg:p-20 text-white relative overflow-hidden">
+            <div class="flex flex-col items-center justify-center text-center">
+              <div class="mb-10 lg:mb-12" data-anim="zoom-in">
+                <div class="relative w-44 h-44 md:w-56 md:h-56 rounded-full border-4 border-white/40 overflow-hidden shadow-2xl mx-auto ring-4 ring-Ptclc-lightGreen/30">
+                  <img src="public/support-icon-1.png" alt="Support visual" class="w-full h-full object-cover">
+                </div>
+                <p class="text-white font-black text-xs md:text-sm uppercase tracking-wider mt-5">Support Center</p>
+              </div>
+              <div class="max-w-2xl" data-anim="fade-up" data-delay="150">
+                <h2 class="text-4xl md:text-5xl font-black mb-4 leading-tight">How can we help you?</h2>
+                <p class="text-base md:text-lg opacity-90 mb-10 font-medium">Get assistance with billing, technical issues or new connections.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                  <button onclick="setView('support')" class="btn-premium min-w-[180px] bg-white text-Ptclc-green px-10 py-4 rounded-full font-black uppercase tracking-widest text-sm hover:bg-gray-100 transition-all">Help Center</button>
+                  <button class="btn-premium min-w-[180px] bg-[#25D366] text-white px-10 py-4 rounded-full font-black uppercase tracking-widest text-sm hover:bg-[#1ebe57] transition-all flex items-center justify-center gap-3">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i> WhatsApp Support
+                  </button>
+                </div>
+                <div class="mt-12 pt-10 border-t border-white/30 flex flex-col sm:flex-row justify-center gap-8 text-sm font-bold">
+                  <div class="flex items-center gap-3"><i data-lucide="mail" class="w-5 h-5"></i><span>Email: care@Ptclc.net.pk</span></div>
+                  <div class="flex items-center gap-3"><i data-lucide="message-circle" class="w-5 h-5"></i><span>WhatsApp: 03312181218</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+    initHero();
+  }
+
+  function initHero() {
+    const slider = document.getElementById('heroSlider');
+    const dots   = document.getElementById('heroDots');
+    const renderHero = () => {
+      slider.innerHTML = `<img src="${HERO_IMAGES[heroIndex]}" class="w-full h-full object-cover hero-img-enter">`;
+      dots.innerHTML = HERO_IMAGES.map((_,i) => `
+        <button onclick="heroIndex=${i}; initHero()" class="h-1.5 rounded-full transition-all duration-500 ${i===heroIndex ? 'w-10 bg-Ptclc-lightGreen' : 'w-4 bg-white/40 hover:bg-white/70'}"></button>
+      `).join('');
+    };
+    renderHero();
+    heroTimer = setInterval(() => { heroIndex=(heroIndex+1)%HERO_IMAGES.length; renderHero(); }, 10000);
+  }
+  function prevHero() { heroIndex=(heroIndex-1+HERO_IMAGES.length)%HERO_IMAGES.length; initHero(); }
+  function nextHero() { heroIndex=(heroIndex+1)%HERO_IMAGES.length; initHero(); }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑦  SHOP VIEW  — animated + BUY NOW BUTTON
+  ═══════════════════════════════════════════════════════════ */
+  function renderShop(el) {
+    const filtered = PRODUCTS.filter(p =>
+      (shopFilter==='All' || p.tag===shopFilter) &&
+      (p.title.toLowerCase().includes(shopSearch.toLowerCase()) || p.tag.toLowerCase().includes(shopSearch.toLowerCase()))
+    );
+    const categoriesWithIcons = [
+      { name: "All", icon: "grid" },
+      { name: "Internet", icon: "wifi" },
+      { name: "Devices", icon: "cpu" },
+      { name: "Shoq TV", icon: "tv" },
+      { name: "Telephone", icon: "phone" },
+      { name: "Add-ons", icon: "plus-circle" }
+    ];
+    const getCatCount = (cat) => {
+      if (cat === 'All') return PRODUCTS.length;
+      return PRODUCTS.filter(p => p.tag === cat).length;
+    };
+
+    el.innerHTML = `
+      <!-- Premium Shop Header Banner -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 text-white py-16 px-4 md:px-8 transition-colors pt-24" data-anim="fade-down">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#8DC63F_1.5px,transparent_1.5px)] [background-size:24px_24px]"></div>
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-6 text-left animate-fade-in-left" data-anim="slide-left">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-Ptclc-green/20 border border-Ptclc-lightGreen/30 text-Ptclc-lightGreen text-[10px] font-black uppercase tracking-widest">
+              <span class="w-1.5 h-1.5 rounded-full bg-Ptclc-lightGreen animate-pulse"></span>
+              Ptclc OFFICIAL SMART SHOP
+            </span>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-tight">
+              Power Your Home <br class="hidden md:inline">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-Ptclc-lightGreen to-emerald-400">With Next-Gen Tech</span>
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base max-w-xl font-medium leading-relaxed">
+              Order high-speed fiber broadband connection, Smart Home integrations, and high-definition Shoq TV setups with online delivery and free immediate installation.
+            </p>
+            
+            <div class="flex flex-wrap gap-4 text-xs font-bold text-gray-300">
+              <span class="flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/5"><i data-lucide="shield" class="w-4 h-4 text-Ptclc-lightGreen"></i> Official Warranty</span>
+              <span class="flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/5"><i data-lucide="clock" class="w-4 h-4 text-Ptclc-lightGreen"></i> 48-Hour Setup</span>
+              <span class="flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/5"><i data-lucide="zap" class="w-4 h-4 text-Ptclc-lightGreen"></i> No Hidden Charges</span>
+            </div>
+          </div>
+          
+          <div class="lg:col-span-1 border-t border-white/10 lg:border-t-0 lg:border-l h-[1px] lg:h-48 w-full lg:w-[1px] opacity-10"></div>
+          
+          <div class="lg:col-span-4" data-anim="fade-up" data-delay="150">
+            <!-- Featured Card Spotlight -->
+            <div class="bg-white/5 backdrop-blur-md rounded-[2.5rem] border border-white/10 p-6 md:p-8 relative overflow-hidden group shadow-2xl text-left">
+              <div class="absolute -top-16 -right-16 w-32 h-32 bg-Ptclc-lightGreen/15 rounded-full blur-2xl"></div>
+              <div class="flex justify-between items-start mb-6 w-full">
+                <div>
+                  <span class="bg-[#8DC63F]/20 text-[#8DC63F] border border-[#8DC63F]/30 text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest">SPOTLIGHT</span>
+                  <h3 class="text-xl font-black mt-3 text-white truncate max-w-[180px]">Flash Fiber 100M</h3>
+                </div>
+                <div class="text-right">
+                  <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Starts at</p>
+                  <p class="text-xl font-black text-Ptclc-lightGreen">Rs. 4,999<span class="text-[10px] font-bold text-gray-400">/mo</span></p>
+                </div>
+              </div>
+              
+              <div class="aspect-[1.80] relative mb-6 rounded-2xl bg-slate-900/40 p-4 border border-white/5 flex items-center justify-center">
+                <img src="public/01-100%20Mbps.png" class="max-h-full object-contain transition-transform duration-500 group-hover:scale-105">
+              </div>
+              
+              <div class="flex gap-3 w-full">
+                <button onclick="addToCart(5, event)" class="flex-grow h-12 bg-[#00843D] text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-[#00823c] transition-all flex items-center justify-center gap-2 shadow-lg btn-premium">
+                  Add <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                </button>
+                <button onclick="showProductDetail(5)" class="px-5 border border-white/10 hover:border-white/20 text-white rounded-xl text-xs font-bold uppercase tracking-widest transition-all">
+                  Details
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters Segment -->
+      <div class="max-w-7xl mx-auto px-4 -mt-10 relative z-20">
+        <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl p-6 border border-gray-100 dark:border-slate-800/80 transition-all grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Search Field -->
+          <div class="lg:col-span-4 relative">
+            <input type="text" value="${shopSearch}"
+              oninput="shopSearch=this.value; renderShop(document.getElementById('appMain'))"
+              placeholder="Search specifications, plans..."
+              class="w-full h-12 rounded-xl bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white pl-12 pr-4 text-xs font-bold outline-none border border-gray-100 dark:border-slate-800 focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+            ${shopSearch ? `
+              <button onclick="shopSearch=''; renderShop(document.getElementById('appMain'))" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+          
+          <!-- Category Filters -->
+          <div class="lg:col-span-8 flex gap-2 overflow-x-auto no-scrollbar py-1">
+            ${categoriesWithIcons.map(cat => {
+              const isActive = shopFilter === cat.name;
+              const count = getCatCount(cat.name);
+              return `
+                <button onclick="shopFilter='${cat.name}'; renderShop(document.getElementById('appMain'))"
+                  class="px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-2 ${isActive ? 'bg-[#00843D] text-white shadow-lg' : 'bg-gray-50/80 dark:bg-slate-900 hover:bg-gray-100 dark:hover:bg-slate-700/80 text-gray-500 dark:text-slate-400'}"
+                  id="categoryBtn-${cat.name}">
+                  <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${cat.name}</span>
+                  <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-800 text-gray-400 dark:text-slate-500'}">${count}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Grid Display -->
+      <div class="max-w-7xl mx-auto px-4 mt-16 pb-20">
+        <div class="mb-6 flex justify-between items-center text-xs text-gray-400 font-bold uppercase tracking-widest">
+          <span>Catalog Results (${filtered.length})</span>
+          ${shopSearch || shopFilter !== 'All' ? `
+            <button onclick="shopSearch=''; shopFilter='All'; renderShop(document.getElementById('appMain'))" class="text-Ptclc-green hover:underline">Reset Filters</button>
+          ` : ''}
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          ${filtered.map((p, i) => {
+            let inlineSpecs = '';
+            if (p.tag === 'Internet') {
+              inlineSpecs = `
+                <div class="space-y-1.5 text-[10px] text-gray-500">
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>Unlimited Upload & Download</span></div>
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>Dual Band Wi-Fi Core Router</span></div>
+                </div>
+              `;
+            } else if (p.tag === 'Smart Home') {
+              inlineSpecs = `
+                <div class="space-y-1.5 text-[10px] text-gray-500">
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>Smart Mobile App Synced</span></div>
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>1 Year Brand Warranty</span></div>
+                </div>
+              `;
+            } else {
+              inlineSpecs = `
+                <div class="space-y-1.5 text-[10px] text-gray-500">
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>No Surcharges & Setup Fees</span></div>
+                  <div class="flex items-center gap-2"><i data-lucide="check" class="w-3 h-3 text-[#00843D]"></i> <span>24/7 Priority Hotline Access</span></div>
+                </div>
+              `;
+            }
+
+            return `
+              <div data-anim="zoom-in" data-delay="${Math.min(i*70, 560)}"
+                class="hover-lift group bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 border border-gray-100 dark:border-slate-800/80 flex flex-col justify-between product-card text-left relative">
+                
+                <div>
+                  <!-- Graphic Frame -->
+                  <div class="aspect-[1.25] relative overflow-hidden bg-gray-50 dark:bg-slate-950 p-6 flex items-center justify-center img-zoom cursor-pointer" onclick="showProductDetail(${p.id})">
+                    <img src="${p.image}" class="max-h-[85%] object-contain transition-transform duration-700 group-hover:scale-105">
+                    ${p.badge ? `<span class="absolute top-4 left-4 bg-[#8DC63F] text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-md transition-all">${p.badge}</span>` : ''}
+                    <button onclick="event.stopPropagation(); triggerToast('Saved ${p.title} to Favorites!');" class="absolute bottom-4 right-4 w-9 h-9 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:scale-110 shadow-md transition-all duration-300">
+                      <i data-lucide="heart" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  
+                  <!-- Metadata Segment -->
+                  <div class="p-6 pb-0">
+                    <div class="flex items-center gap-2 mb-3">
+                      <span class="w-2 h-2 bg-gradient-to-r from-Ptclc-green to-[#8DC63F] rounded-full"></span>
+                      <span class="text-[9px] font-black text-Ptclc-green dark:text-Ptclc-lightGreen uppercase tracking-[0.15em]">${p.tag}</span>
+                    </div>
+                    
+                    <h3 class="text-lg font-black text-gray-800 dark:text-white leading-snug cursor-pointer hover:text-Ptclc-green dark:hover:text-Ptclc-lightGreen transition-colors line-clamp-1" onclick="showProductDetail(${p.id})">${p.title}</h3>
+                    
+                    <div class="flex items-center gap-1.5 text-yellow-500 mt-2 mb-3">
+                      <div class="flex"><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i></div>
+                      <span class="text-[10px] text-gray-400 font-bold">(4.9)</span>
+                    </div>
+
+                    <p class="text-xs text-gray-505 dark:text-gray-400 line-clamp-2 min-h-[38px] mb-4 font-medium leading-relaxed">${p.detail}</p>
+                    
+                    <div class="h-[1px] bg-gray-50 dark:bg-slate-800/80 my-4 w-full"></div>
+                    
+                    <!-- Specifications Summary -->
+                    ${inlineSpecs}
+                  </div>
+                </div>
+
+                <!-- Price and Purchasing Segment -->
+                <div class="p-6">
+                  <div class="flex justify-between items-end mb-4">
+                    <div>
+                      <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Subscription</p>
+                      <div class="flex items-baseline gap-1">
+                        <span class="text-xl font-black text-Ptclc-green dark:text-Ptclc-lightGreen">Rs. ${p.price}</span>
+                        <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest">/ mo*</span>
+                      </div>
+                    </div>
+                    <button onclick="addToCart(${p.id}, event)" class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-slate-800 hover:bg-[#00843D] dark:hover:bg-[#00843D] text-gray-700 dark:text-gray-300 hover:text-white transition-all flex items-center justify-center shadow-sm">
+                      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </button>
+                  </div>
+                  
+                  <div class="flex gap-2">
+                    <button onclick="showProductDetail(${p.id})" class="flex-1 py-3 border border-gray-100 dark:border-slate-800/80 text-gray-550 dark:text-slate-300 text-[10px] font-black uppercase tracking-wider rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 transition-all">
+                      More Details
+                    </button>
+                    <button onclick="addToCart(${p.id}, event)" class="flex-1 py-3 bg-Ptclc-green text-white text-[10px] font-black uppercase tracking-wider rounded-xl hover:bg-[#0a6b31] transition-all duration-300 shadow-md">
+                      Subscribe
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${filtered.length===0 ? `<div class="py-20 text-center" data-anim="fade-up"><h3 class="text-xl font-bold opacity-30">No products found for "${shopSearch}"</h3></div>` : ''}
+      </div>
+    `;
+
+    lucide.createIcons();
+    setTimeout(initAnimations, 40);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑧  BUSINESS VIEW  — animated
+  ═══════════════════════════════════════════════════════════ */
+  function renderBusiness(el) {
+    el.innerHTML = `
+      <div class="bg-Ptclc-green dark:bg-slate-950 text-white pt-12 pb-20 px-4 transition-colors overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex items-center gap-4 mb-10" data-anim="slide-left">
+            <img src="public/Ptclc_logo_new-removebg-preview.png" class="h-12 filter drop-shadow-md">
+            <div class="h-8 w-[1px] bg-white/20"></div>
+            <span class="text-lg font-black tracking-tight uppercase">Business Solutions</span>
+          </div>
+          <h1 data-anim="fade-up" data-delay="100" class="text-4xl md:text-6xl lg:text-7xl font-black mb-16 tracking-tight leading-none">Powering Pakistan's<br>Digital Growth.</h1>
+          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+            ${BUSINESS_UNITS.map((u, i) => `
+              <div data-anim="zoom-in" data-delay="${i * 80}"
+                class="biz-unit-card group bg-white/10 hover:bg-white/20 p-8 rounded-[2rem] border border-white/10 hover:border-white/30 transition-all flex flex-col items-center justify-center gap-5 cursor-pointer h-44">
+                <div class="w-12 h-12 bg-white text-Ptclc-green rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i data-lucide="${u.icon}" class="w-6 h-6"></i>
+                </div>
+                <span class="text-[10px] font-black text-center uppercase tracking-widest leading-tight">${u.title}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 -mt-10">
+        <div class="bg-white dark:bg-slate-900 rounded-[3rem] p-12 lg:p-20 shadow-2xl transition-colors border border-gray-50 dark:border-slate-800" data-anim="fade-up">
+          <h2 class="text-3xl md:text-4xl font-black text-center mb-20 tracking-tight">Enterprise Solutions Engineered for You</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+            ${[
+              { title:"Connectivity", items:["IP VPN MPLS","Premium IP","Managed SD-WAN","Enterprise DSL"] },
+              { title:"Cloud",        items:["Managed Hosting","Public Cloud","Private Cloud","Co-Location"] },
+              { title:"Security",     items:["Managed Firewall","DDoS Protection","Cloud Security","SIEM"] },
+              { title:"Managed IT",   items:["VDI Services","Managed Wi-Fi","Email & Collab","IT Staffing"] },
+              { title:"Communication",items:["SIP Trunk","UAN Services","Toll Free","Video Conf"] }
+            ].map((s, i) => `
+              <div data-anim="fade-up" data-delay="${i * 100}">
+                <h3 class="text-Ptclc-green dark:text-Ptclc-lightGreen font-black text-lg mb-6 border-l-4 border-Ptclc-lightGreen pl-4 leading-tight">${s.title}</h3>
+                <ul class="space-y-4">${s.items.map(item => `<li class="text-sm font-medium text-gray-500 hover:text-Ptclc-green cursor-pointer transition-colors hover:translate-x-1 transition-transform inline-block w-full">${item}</li>`).join('')}</ul>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑨  SUPPORT VIEW  — animated
+  ═══════════════════════════════════════════════════════════ */
+  function renderSupport(el) {
+    el.innerHTML = `
+      <section class="relative overflow-hidden py-20">
+        <div class="absolute inset-0" data-parallax="0.1">
+          <img src="public/support-bg.jpg" alt="Support background" class="w-full h-full object-cover brightness-75">
+          <div class="absolute inset-0 bg-emerald-900/65"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4">
+          <div class="rounded-[3rem] p-12 lg:p-20 text-white relative overflow-hidden">
+            <div class="flex flex-col items-center justify-center text-center">
+              <div class="mb-10 lg:mb-12" data-anim="zoom-in">
+                <div class="relative w-44 h-44 md:w-56 md:h-56 rounded-full border-4 border-white/40 overflow-hidden shadow-2xl mx-auto ring-4 ring-Ptclc-lightGreen/30">
+                  <img src="public/support-icon-1.png" alt="Support visual" class="w-full h-full object-cover">
+                </div>
+                <p class="text-white font-black text-xs md:text-sm uppercase tracking-wider mt-5">Support Center</p>
+              </div>
+              <div class="max-w-2xl" data-anim="fade-up" data-delay="200">
+                <h2 class="text-4xl md:text-5xl font-black mb-4 leading-tight">How can we help you?</h2>
+                <p class="text-base md:text-lg opacity-90 mb-10 font-medium">Get assistance with billing, technical issues or new connections.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                  <button onclick="setView('support')" class="btn-premium min-w-[180px] bg-white text-Ptclc-green px-10 py-4 rounded-full font-black uppercase tracking-widest text-sm hover:bg-gray-100 transition-all">Help Center</button>
+                  <button class="btn-premium min-w-[180px] bg-[#25D366] text-white px-10 py-4 rounded-full font-black uppercase tracking-widest text-sm hover:bg-[#1ebe57] transition-all flex items-center justify-center gap-3">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i> WhatsApp Support
+                  </button>
+                </div>
+                <div class="mt-12 pt-10 border-t border-white/30 flex flex-col sm:flex-row justify-center gap-8 text-sm font-bold">
+                  <div class="flex items-center gap-3"><i data-lucide="mail" class="w-5 h-5"></i><span>Email: care@Ptclc.net.pk</span></div>
+                  <div class="flex items-center gap-3"><i data-lucide="message-circle" class="w-5 h-5"></i><span>WhatsApp: 03312181218</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="max-w-7xl mx-auto px-4 py-16">
+        <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-8">
+          ${[
+            { name:"Broadband Usage Inquiry", icon:"wifi"        },
+            { name:"Register Complaint",      icon:"alert-circle"},
+            { name:"Bill Payment Options",    icon:"credit-card" },
+            { name:"Track your order",        icon:"package"     },
+            { name:"Register for e-Bill",     icon:"file-text"   },
+            { name:"Speed Test",              icon:"zap"         },
+            { name:"Coverage Inquiry",        icon:"map-pin"     },
+            { name:"Flash Fiber Migration",   icon:"arrow-right" }
+          ].map((item, i) => `
+            <div data-anim="fade-up" data-delay="${i * 80}"
+              class="support-card bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all cursor-pointer group">
+              <div class="w-12 h-12 bg-gray-50 dark:bg-slate-800 text-Ptclc-green rounded-xl mb-6 flex items-center justify-center group-hover:bg-Ptclc-green group-hover:text-white transition-colors group-hover:scale-110 transition-transform">
+                <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-black text-gray-800 dark:text-white">${item.name}</h4>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑩  COVERAGE VIEW  — animated
+  ═══════════════════════════════════════════════════════════ */
+  function renderCoverage(el) {
+    el.innerHTML = `
+      <div class="relative h-[300px] overflow-hidden bg-white dark:bg-slate-950" data-anim="fade">
+        <img src="public/coverage-banner.png" class="w-full h-full object-cover dark:opacity-50" data-parallax="0.15">
+        <div class="absolute inset-0 bg-black/10 flex items-center justify-center">
+          <div class="text-center text-white" data-anim="zoom-in">
+            <h1 class="text-5xl font-black mb-4 tracking-tight">Coverage Areas</h1>
+            <p class="text-sm font-medium opacity-90">Find Ptclc services available in your neighborhood</p>
+          </div>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 -mt-10 relative z-10">
+        <div class="bg-white dark:bg-slate-950 rounded-2xl shadow-xl p-8 mb-12 border border-gray-100 dark:border-slate-800 transition-colors" data-anim="fade-up">
+          <div class="flex flex-col md:flex-row gap-5 mb-8">
+            <div class="flex-1">
+              <label class="block text-[10px] font-black uppercase tracking-widest text-Ptclc-green mb-2">Select City</label>
+              <select class="w-full h-12 bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-xl px-5 outline-none font-medium text-sm">
+                <option>Karachi</option><option>Islamabad</option><option>Lahore</option>
+              </select>
+            </div>
+            <div class="flex-1">
+              <label class="block text-[10px] font-black uppercase tracking-widest text-Ptclc-green mb-2">Select Coverage Area</label>
+              <select class="w-full h-12 bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-xl px-5 outline-none font-medium text-sm">
+                <option>DHA</option><option>Gulshan</option><option>Clifton</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button class="btn-premium h-12 px-10 bg-Ptclc-green text-white rounded-xl font-black uppercase tracking-widest text-xs flex items-center gap-2 hover:bg-opacity-90 transition-all">
+                <i data-lucide="search" class="w-4 h-4"></i> Check
+              </button>
+            </div>
+          </div>
+          <div class="aspect-video relative rounded-3xl overflow-hidden shadow-inner border border-gray-100 dark:border-slate-800">
+            <div class="absolute inset-0 bg-gray-50 dark:bg-slate-900 flex items-center justify-center text-center p-10">
+              <div data-anim="zoom-in">
+                <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="map-pin" class="w-10 h-10"></i></div>
+                <h3 class="text-2xl font-black mb-4">Interactive Coverage Map</h3>
+                <p class="text-gray-500 max-w-sm mx-auto mb-8 font-medium">Select your city and area to see precise coverage of Flash Fiber and other services.</p>
+                <button class="btn-premium bg-gray-900 dark:bg-Ptclc-lightGreen text-white dark:text-black px-10 py-3 rounded-full font-black text-xs uppercase tracking-widest">Request Site Survey</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑪  CAREERS VIEW  — animated
+  ═══════════════════════════════════════════════════════════ */
+  function renderCareers(el) {
+    const allJobs = [
+      { id: 1, title: "Principal Cloud Architect", dept: "Technology", location: "Islamabad (HQ)", level: "Senior / Exec", desc: "Lead Ptclc Group's secure multi-cloud migration, hybrid system integration, and core telecom virtualization platforms.", deadline: "June 25, 2026" },
+      { id: 2, title: "Senior Software Engineer (Full Stack)", dept: "Technology", location: "Lahore Office", level: "Senior-Level", desc: "Craft self-service customer portals, high-throughput microservices, and reliable billing integrations using React and Node.", deadline: "June 20, 2026" },
+      { id: 3, title: "Fiber transport Network Specialist", dept: "Infrastructure", location: "Karachi Region", level: "Mid-Senior", desc: "Design, troubleshoot, and optimize high-speed optical fiber backbone transmission systems across metropolitan areas.", deadline: "June 30, 2026" },
+      { id: 4, title: "Corporate Business Development Lead", dept: "Strategy", location: "Islamabad (HQ)", level: "Senior", desc: "Drive growth in enterprise communications and transit sales, negotiating key partnerships with universities, ISPs, and datacenters.", deadline: "June 18, 2026" },
+      { id: 5, title: "Predictive Analytics & AI Architect", dept: "Analytics", location: "Islamabad (HQ)", level: "Mid-Senior", desc: "Leverage advanced machine learning algorithms to model subscriber churn, content recommendations on Shoq TV, and smart router diagnostics.", deadline: "July 05, 2026" },
+      { id: 6, title: "Digital Brand & Growth Specialist", dept: "Marketing", location: "Lahore Office", level: "Mid-Level", desc: "Lead localized search & social media campaigns for broadband promotions, tracking key conversion rates and brand advocacy.", deadline: "June 15, 2526" },
+      { id: 7, title: "Priority Support Escalations Lead", dept: "Operations", location: "Peshawar Region", level: "Mid-Level", desc: "Coordinate field installation operations, ensure SLA benchmarks, and resolve priority business telephone & internet tickets.", deadline: "June 22, 2026" }
+    ];
+
+    const departments = ["All", "Technology", "Infrastructure", "Strategy", "Analytics", "Marketing", "Operations"];
+
+    const filteredJobs = allJobs.filter(job => {
+      const matchDept = (careersDeptFilter === 'All' || job.dept === careersDeptFilter);
+      const matchSearch = (
+        job.title.toLowerCase().includes(careersSearch.toLowerCase()) || 
+        job.desc.toLowerCase().includes(careersSearch.toLowerCase()) ||
+        job.dept.toLowerCase().includes(careersSearch.toLowerCase())
+      );
+      return matchDept && matchSearch;
+    });
+
+    // Provide window context handlers for career page clicks
+    window.applyJob = function(jobId, title, dept) {
+      let modal = document.getElementById('jobApplyModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'jobApplyModal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300';
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-lg p-8 shadow-3xl border border-gray-100 dark:border-slate-800 m-4 transform scale-95 transition-all duration-300 relative text-left">
+          <button onclick="window.closeApplyJob()" class="absolute top-6 right-6 p-2.5 bg-gray-100 dark:bg-slate-800 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          
+          <div class="mb-6">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 bg-Ptclc-[#8DC63F] bg-[#8DC63F] rounded-full animate-pulse"></span>
+              <span class="text-xs font-black text-Ptclc-green dark:text-Ptclc-lightGreen uppercase tracking-[0.15em]">${dept} Department</span>
+            </div>
+            <h3 class="text-2xl font-black text-gray-900 dark:text-white uppercase leading-tight mt-1">${title}</h3>
+            <p class="text-[9px] text-gray-400 uppercase tracking-widest font-bold mt-1">Official Ptclc Group Recruitment Hub</p>
+          </div>
+          
+          <form onsubmit="window.submitJobApplication(event, '${title}', '${dept}')" class="space-y-4">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-black text-gray-400 dark:text-slate-400 mb-1">Full Name</label>
+              <div class="relative">
+                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                <input id="appCandidateName" type="text" placeholder="e.g. Hammad Sheikh" required class="w-full h-12 pl-12 pr-4 bg-gray-55 dark:bg-slate-800 rounded-xl outline-none text-xs font-bold border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider font-black text-gray-400 dark:text-slate-400 mb-1">Email ID</label>
+                <div class="relative">
+                  <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                  <input id="appCandidateEmail" type="email" placeholder="hammad@domain.com" required class="w-full h-12 pl-12 pr-4 bg-gray-55 dark:bg-slate-800 rounded-xl outline-none text-xs font-bold border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider font-black text-gray-400 dark:text-slate-400 mb-1">Mobile number</label>
+                <div class="relative">
+                  <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                  <input id="appCandidatePhone" type="tel" placeholder="03xx xxxxxxx" required class="w-full h-12 pl-12 pr-4 bg-gray-55 dark:bg-slate-800 rounded-xl outline-none text-xs font-bold border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-black text-gray-400 dark:text-slate-400 mb-1">Core Professional Summary</label>
+              <textarea id="appCandidateCover" rows="2.5" placeholder="Briefly capture your relative experience & tools in 2-3 sentences..." required class="w-full p-4 bg-gray-55 dark:bg-slate-800 rounded-xl outline-none text-xs font-bold border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all resize-none"></textarea>
+            </div>
+            
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-black text-gray-400 dark:text-slate-400 mb-1">Attach Resume</label>
+              <div id="cvDropZone" class="border-2 border-dashed border-gray-200 dark:border-slate-800 hover:border-Ptclc-green rounded-2xl p-5 text-center cursor-pointer transition-all bg-gray-50/50 dark:bg-slate-950/25" onclick="document.getElementById('cvFileInput').click()">
+                <div class="flex flex-col items-center justify-center">
+                  <i data-lucide="file-up" id="cvUploadIcon" class="w-8 h-8 text-gray-400 mb-2 transition-transform"></i>
+                  <span class="text-[10px] font-black uppercase text-gray-600 dark:text-gray-300 tracking-wider block" id="cvLabel">Upload CV / Portfolio (.PDF, .DOCX)</span>
+                  <span class="text-[9px] text-gray-400 block mt-1" id="cvSubLabel font-bold">Standard PDF or Word files up to 10MB</span>
+                </div>
+                <input id="cvFileInput" type="file" accept=".pdf,.doc,.docx" class="hidden" onchange="window.handleCareersFileSelect(event)">
+              </div>
+            </div>
+            
+            <div class="pt-2">
+              <button type="submit" class="w-full h-13 bg-Ptclc-green text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-[#0a6b31] transition-all duration-300 flex items-center justify-center gap-2 shadow-lg btn-premium">
+                Submit Candidacy <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        modal.firstElementChild.classList.remove('scale-95');
+        modal.firstElementChild.classList.add('scale-100');
+      }, 10);
+      lucide.createIcons();
+    };
+
+    window.closeApplyJob = function() {
+      const modal = document.getElementById('jobApplyModal');
+      if (!modal) return;
+      modal.firstElementChild.classList.add('scale-95');
+      modal.firstElementChild.classList.remove('scale-100');
+      setTimeout(() => {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+      }, 200);
+    };
+
+    window.handleCareersFileSelect = function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('cvLabel').textContent = file.name;
+        document.getElementById('cvLabel').classList.remove('text-gray-600');
+        document.getElementById('cvLabel').classList.add('text-Ptclc-green');
+        document.getElementById('cvSubLabel').textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB - Attached successfully`;
+        document.getElementById('cvUploadIcon').className = "w-8 h-8 text-Ptclc-green mb-2 animate-bounce";
+        careersUploadedResume = file;
+      }
+    };
+
+    window.submitJobApplication = function(e, title, dept) {
+      e.preventDefault();
+      const candName = document.getElementById('appCandidateName').value.trim();
+      const candEmail = document.getElementById('appCandidateEmail').value.trim();
+      
+      window.closeApplyJob();
+      
+      let success = document.createElement('div');
+      success.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md';
+      success.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-[3rem] w-full max-w-lg p-10 shadow-3xl text-center border border-white/10 m-4 relative">
+          <button onclick="this.parentElement.parentElement.remove()" class="absolute top-6 right-6 p-2.5 bg-gray-55 dark:bg-slate-800 rounded-full hover:bg-gray-100 dark:hover:bg-slate-705 text-gray-400 hover:text-gray-700 dark:hover:text-white transition">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+          <div class="w-24 h-24 bg-Ptclc-green/10 dark:bg-Ptclc-lightGreen/10 text-Ptclc-green dark:text-Ptclc-lightGreen rounded-full flex items-center justify-center mb-8 mx-auto ring-4 ring-Ptclc-green/20">
+            <i data-lucide="shield-check" class="w-12 h-12"></i>
+          </div>
+          <span class="text-xs font-black bg-Ptclc-green/15 text-Ptclc-green dark:text-[#8DC63F] px-4 py-2 rounded-full uppercase tracking-widest border border-Ptclc-green/20 mb-4 inline-block">Candidacy Logged</span>
+          <h2 class="text-3xl font-black text-gray-850 dark:text-white mb-2 leading-tight uppercase tracking-tight">Best of Luck, ${candName}!</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 font-semibold">Your resume profile for the job <span class="text-gray-900 dark:text-white">${title}</span> is filed into Ptclc ATS database. Reference code: <span class="text-Ptclc-green font-bold">#ATS-Ptclc-${Math.floor(100000 + Math.random() * 900000)}</span>.</p>
+          
+          <div class="bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 text-left space-y-3 border border-gray-100 dark:border-slate-800/80 mb-8 max-w-md mx-auto">
+            <div class="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest w-full"><span class="text-gray-600 dark:text-slate-450">Candidate:</span><span class="text-gray-800 dark:text-white">${candName}</span></div>
+            <div class="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest w-full"><span class="text-gray-600 dark:text-slate-450">Job Applied:</span><span class="text-gray-800 dark:text-white text-right break-all max-w-[200px] truncate">${title}</span></div>
+            <div class="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest w-full"><span class="text-gray-600 dark:text-slate-450">Target Team:</span><span class="text-gray-800 dark:text-white">${dept} Support</span></div>
+            <div class="flex justify-between text-xs font-black text-gray-400 uppercase tracking-widest w-full"><span class="text-gray-600 dark:text-slate-450">Correspondence:</span><span class="text-gray-850 dark:text-white truncate max-w-[180px]" title="${candEmail}">${candEmail}</span></div>
+            <div class="h-[1px] bg-gray-200 dark:bg-slate-700 w-full"></div>
+            <div class="flex justify-between items-baseline w-full"><span class="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider">Evaluation:</span><span class="text-[10px] bg-amber-50 dark:bg-amber-950/20 text-amber-600 border border-amber-200 dark:border-amber-900/30 px-3 py-1 rounded-full font-black uppercase tracking-wider">ATS Initial Review</span></div>
+          </div>
+          
+          <button onclick="this.parentElement.parentElement.remove()" class="btn-premium w-full h-12 bg-[#00843D] text-white rounded-xl font-bold uppercase tracking-widest text-xs">
+            Dismiss Window
+          </button>
+        </div>
+      `;
+      document.body.appendChild(success);
+      lucide.createIcons();
+    };
+
+    el.innerHTML = `
+      <!-- Premium Hero & Branding Banner Section -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 text-white py-24 px-4 md:px-8 transition-colors pt-32" data-anim="fade-down">
+        <div class="absolute inset-0 opacity-[0.08] bg-[radial-gradient(#8DC63F_1.5px,transparent_1.5px)] [background-size:24px_24px]"></div>
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 relative z-10 text-left">
+          <div class="max-w-2xl space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00843D]/20 border border-[#8DC63F]/30 text-[#8DC63F] text-[10px] font-black uppercase tracking-[0.2em]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#8DC63F] animate-ping"></span>
+              Join Ptclc Solutions
+            </span>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-none leading-relaxed">
+              Shape Pakistan's <br>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-Ptclc-lightGreen via-emerald-400 to-green-300">Digital Horizon</span>
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base font-medium leading-relaxed max-w-xl">
+              Innovate at size. Over 15,000 specialists collaborating to engineer the core routing nodes, high-speed optical connections, and smart cloud architectures driving Pakistan.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-3">
+              <button onclick="document.getElementById('open-positions-section').scrollIntoView({ behavior: 'smooth' })" class="h-12 bg-[#00843D] text-white px-8 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#00843c] transition-all flex items-center gap-2 shadow-lg btn-premium">
+                Explore Vacancies <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="window.applyJob('Gen', 'General Talent Hub Candidate', 'Any')" class="h-12 border border-white/10 hover:border-white/20 text-white px-8 rounded-xl text-xs font-bold uppercase tracking-widest transition-all">
+                Submit CV Directly
+              </button>
+            </div>
+          </div>
+          
+          <div class="w-full lg:col-span-1 border-t border-white/10 lg:border-t-0 lg:border-l h-[1px] lg:h-36 w-full lg:w-[1px] opacity-10"></div>
+          
+          <!-- Key Achievements / Stats Dashboard -->
+          <div class="grid grid-cols-2 gap-4 w-full lg:max-w-md">
+            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all text-left">
+              <span class="text-[10px] text-gray-400 tracking-wider font-semibold uppercase block">Core Employees</span>
+              <span class="text-2xl font-black text-Ptclc-lightGreen block mt-1">15,000+</span>
+              <span class="text-[9px] text-gray-500 font-bold uppercase block mt-1">Engaging Nationwide</span>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all text-left">
+              <span class="text-[10px] text-gray-400 tracking-wider font-semibold uppercase block">Service Age</span>
+              <span class="text-2xl font-black text-Ptclc-lightGreen block mt-1">75+ Years</span>
+              <span class="text-[9px] text-gray-500 font-bold uppercase block mt-1">Empowering the State</span>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all text-left">
+              <span class="text-[10px] text-gray-400 tracking-wider font-semibold uppercase block">Cities Covered</span>
+              <span class="text-2xl font-black text-Ptclc-lightGreen block mt-1">300+</span>
+              <span class="text-[9px] text-gray-500 font-bold uppercase block mt-1">Extending Technology</span>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all text-left">
+              <span class="text-[10px] text-gray-400 tracking-wider font-semibold uppercase block">ATS Ranking</span>
+              <span class="text-2xl font-black text-Ptclc-lightGreen block mt-1">Top 1%</span>
+              <span class="text-[9px] text-gray-500 font-bold uppercase block mt-1">National Employers</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Search and Filters Segment -->
+      <div id="open-positions-section" class="max-w-7xl mx-auto px-4 -mt-10 relative z-20">
+        <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl p-6 border border-gray-100 dark:border-slate-800/80 transition-all grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          
+          <!-- Search box -->
+          <div class="lg:col-span-4 relative text-left">
+            <input type="text" value="${careersSearch}"
+              oninput="careersSearch=this.value; renderCareers(document.getElementById('appMain'))"
+              placeholder="Search target skills, titles..."
+              class="w-full h-12 rounded-xl bg-gray-55 dark:bg-slate-900 text-gray-900 dark:text-white pl-12 pr-4 text-xs font-bold outline-none border border-gray-100 dark:border-slate-800/80 focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+            ${careersSearch ? `
+              <button onclick="careersSearch=''; renderCareers(document.getElementById('appMain'))" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+          
+          <!-- Departments Filter Tabs -->
+          <div class="lg:col-span-8 flex gap-2 overflow-x-auto no-scrollbar py-1 text-left">
+            ${departments.map(cat => {
+              const isActive = careersDeptFilter === cat;
+              return `
+                <button onclick="careersDeptFilter='${cat}'; renderCareers(document.getElementById('appMain'))"
+                  class="px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-2 ${isActive ? 'bg-[#00843D] text-white shadow-lg' : 'bg-gray-50/80 dark:bg-slate-900 hover:bg-gray-100 dark:hover:bg-slate-700/80 text-gray-500 dark:text-slate-400'}"
+                  id="careerDept-${cat}">
+                  <span>${cat}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Catalog Content -->
+      <div class="max-w-7xl mx-auto px-4 mt-16 pb-20">
+        <div class="mb-8 flex justify-between items-center text-xs text-gray-400 font-bold uppercase tracking-widest">
+          <span>Available Opportunities (${filteredJobs.length})</span>
+          ${careersSearch || careersDeptFilter !== 'All' ? `
+            <button onclick="careersSearch=''; careersDeptFilter='All'; renderCareers(document.getElementById('appMain'))" class="text-Ptclc-green hover:underline">Reset Filters</button>
+          ` : ''}
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          ${filteredJobs.map((job, i) => `
+            <div data-anim="zoom-in" data-delay="${Math.min(i * 70, 420)}"
+              class="hover-lift group bg-white dark:bg-slate-900 rounded-[2rem] p-8 border border-gray-100 dark:border-slate-800/80 flex flex-col justify-between shadow-lg text-left relative overflow-hidden">
+              <div>
+                <div class="flex justify-between items-start mb-4">
+                  <div>
+                    <span class="text-[9px] font-black uppercase tracking-[0.15em] text-Ptclc-green dark:text-[#8DC63F] block mb-2">${job.dept} Department</span>
+                    <h3 class="text-xl font-black text-gray-900 dark:text-white uppercase leading-snug cursor-pointer group-hover:text-Ptclc-green dark:group-hover:text-Ptclc-lightGreen transition-colors" onclick="window.applyJob(${job.id}, '${job.title}', '${job.dept}')">${job.title}</h3>
+                  </div>
+                </div>
+                
+                <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed font-semibold mt-3 min-h-[50px] line-clamp-3">${job.desc}</p>
+                
+                <div class="h-[1px] bg-gray-50 dark:bg-slate-800/80 my-5"></div>
+                
+                <div class="space-y-2 text-[10px] font-black text-gray-405 uppercase tracking-wider">
+                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i> <span class="text-gray-600 dark:text-slate-300">${job.location}</span></div>
+                  <div class="flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i> <span class="text-gray-600 dark:text-slate-300">${job.level}</span></div>
+                  <div class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i> <span class="text-gray-405">Apply before: <span class="text-red-500 font-black">${job.deadline}</span></span></div>
+                </div>
+              </div>
+              
+              <div class="mt-8">
+                <button onclick="window.applyJob(${job.id}, '${job.title}', '${job.dept}')" class="btn-premium w-full h-12 bg-Ptclc-green hover:bg-[#0a6b31] text-white rounded-xl font-black uppercase tracking-wider text-xs shadow-md transition-all flex items-center justify-center gap-2">
+                  Apply for Role <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        
+        ${filteredJobs.length === 0 ? `
+          <div class="py-24 text-center bg-gray-50 dark:bg-slate-900/40 rounded-[2.5rem] p-10 border border-dashed border-gray-150 dark:border-slate-800">
+            <i data-lucide="alert-circle" class="w-12 h-12 text-gray-400 mx-auto mb-4"></i>
+            <h3 class="text-xl font-black text-gray-650 dark:text-slate-400 uppercase tracking-wide">No Open Positions Match Your Search</h3>
+            <p class="text-xs text-gray-400 max-w-sm mx-auto mt-2">Adjust your filters or drop your application details in the general resume form below.</p>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Hiring candidate journey -->
+      <div class="bg-gray-50 dark:bg-slate-900/60 py-24 transition-colors">
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="text-center mb-16" data-anim="fade-up">
+            <span class="text-[10px] font-black text-Ptclc-green dark:text-[#8DC63F] uppercase tracking-[0.2em] block mb-2">Our Hiring Cycle</span>
+            <h2 class="text-4xl font-black uppercase tracking-tight leading-none mb-4">The Recruitment Process</h2>
+            <p class="text-gray-500 dark:text-slate-400 text-sm max-w-xl mx-auto">We follow a modern, highly transparent and fair selection flow to identify premium talent.</p>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+            ${[
+              { step: "01", icon: "file-text", title: "Submit CV", desc: "Apply online for one of our advertised jobs or directly through the general candidacy pool." },
+              { step: "02", icon: "users", title: "ATS Evaluation", desc: "Our recruitment specialist collaborates with departmental managers to screen matching profiles." },
+              { step: "03", icon: "message-square", title: "Panel Interviews", desc: "Candidate attends professional face-to-face panels to review target skills & culture fit." },
+              { step: "04", icon: "check-circle", title: "Join Team", desc: "Formal offer is presented followed by comprehensive digital boarding & mentor assignment." }
+            ].map((s, idx) => `
+              <div class="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 p-8 rounded-3xl shadow-md text-left relative group hover:shadow-lg transition-all" data-anim="zoom-in" data-delay="${idx * 100}">
+                <div class="absolute top-6 right-6 text-4xl font-black text-gray-100 dark:text-slate-800 tracking-tighter leading-none group-hover:text-Ptclc-green/20 transition-colors">${s.step}</div>
+                <div class="w-12 h-12 bg-Ptclc-green/10 text-Ptclc-green dark:text-Ptclc-lightGreen rounded-xl flex items-center justify-center mb-6">
+                  <i data-lucide="${s.icon}" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-black uppercase text-gray-900 dark:text-white mb-2">${s.title}</h3>
+                <p class="text-xs text-gray-500 leading-relaxed font-semibold">${s.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Benefits Bento Grid -->
+      <div class="max-w-7xl mx-auto px-4 py-24">
+        <div class="text-center mb-16" data-anim="fade-up">
+          <span class="text-[10px] font-black text-Ptclc-green dark:text-[#8DC63F] uppercase tracking-[0.2em] block mb-2">Outstanding perks</span>
+          <h2 class="text-4xl font-black uppercase tracking-tight leading-none mb-4">Why Build Career At Ptclc?</h2>
+          <p class="text-gray-500 dark:text-slate-400 text-sm max-w-xl mx-auto">We look after our crew. Gain access to premium benefits engineered for you and your family.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          ${[
+            { icon: "trending-up", title: "Mentorship & Growth", desc: "Paid structured cloud & telecom professional certifications, external digital webinars, and clear management tracks." },
+            { icon: "heart", title: "Premium Medical Covers", desc: "Fully backed comprehensive healthcare coverage, prioritized inpatient hospitalizations, & medical benefits for elders." },
+            { icon: "users", title: "Collaborative Culture", desc: "Modern open-plan offices, sports galas, inclusive hackathons, dynamic team building, and a supportive family ethos." },
+            { icon: "award", title: "National Recognition", desc: "Competitive base packages, performance bonuses, tenure awards, and structured annual increments." }
+          ].map((b, idx) => `
+            <div class="text-center group border border-gray-50 dark:border-slate-800/80 p-8 rounded-[2rem] hover:bg-gray-50 dark:hover:bg-slate-900/30 transition-all duration-300" data-anim="zoom-in" data-delay="${idx * 80}">
+              <div class="w-14 h-14 bg-Ptclc-green/10 dark:bg-Ptclc-lightGreen/10 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-[#00843D] text-[#00843D] dark:text-Ptclc-lightGreen group-hover:text-white transition-all duration-300 group-hover:scale-110">
+                <i data-lucide="${b.icon}" class="w-6 h-6 transition-colors"></i>
+              </div>
+              <h3 class="text-lg font-black uppercase block mb-3 text-gray-800 dark:text-white">${b.title}</h3>
+              <p class="text-xs text-gray-550 dark:text-gray-400 font-semibold leading-relaxed">${b.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Footer Call To Action Card -->
+      <div class="max-w-7xl mx-auto px-4 pb-24">
+        <div class="bg-gradient-to-br from-slate-900 via-[#00843D] to-slate-950 rounded-[3rem] p-12 lg:p-20 text-white text-center shadow-xl relative overflow-hidden" data-anim="zoom-subtle">
+          <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] [background-size:20px_20px]"></div>
+          <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight leading-snug">Let's Match Opportunities Together</h2>
+            <p class="text-sm text-gray-300 leading-relaxed">Don't see a current exact match? Join our global talent hub pool directly. Our hiring coordinators proactively reach out as active opportunities unlock.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+              <button onclick="window.applyJob('Direct', 'Creative general Candidate Hub', 'Corporate Strategy')" class="btn-premium min-w-[200px] bg-white text-Ptclc-green hover:bg-gray-50 px-10 py-4 rounded-xl font-black uppercase tracking-widest text-xs transition-all shadow-lg">Submit CV Directly</button>
+              <a href="https://www.linkedin.com/company/Ptclc" target="_blank" class="min-w-[200px] border border-white/20 hover:border-white/40 hover:bg-white/5 text-white px-10 py-4 rounded-xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-2">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Follow LinkedIn Jobs
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    lucide.createIcons();
+    setTimeout(initAnimations, 40);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑫  FEEDBACK VIEW  — NEW
+  ═══════════════════════════════════════════════════════════ */
+  function renderFeedback(el) {
+    el.innerHTML = `
+      <div class="min-h-[80vh] flex items-center justify-center py-16 px-4">
+        <div class="glass-card w-full max-w-xl p-12 rounded-[3rem] shadow-2xl" data-anim="zoom-in">
+          <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-Ptclc-green/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="smile" class="w-8 h-8 text-Ptclc-green lucide"></i>
+            </div>
+            <h2 class="text-3xl font-black tracking-tight text-gray-900 dark:text-white">We Value Your Feedback</h2>
+            <p class="text-gray-400 text-sm mt-2">Help us improve Ptclc services for you.</p>
+          </div>
+          <form onsubmit="handleFeedback(event)" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="relative">
+                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                <input id="feedbackName" type="text" placeholder="Your Name" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+              </div>
+              <div class="relative">
+                <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                <input id="feedbackEmail" type="email" placeholder="Email Address" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all">
+              </div>
+            </div>
+            <div class="relative">
+              <i data-lucide="message-square" class="absolute left-4 top-4 text-gray-400 w-4 h-4"></i>
+              <textarea id="feedbackMessage" rows="4" placeholder="Tell us your experience or suggestions..." required class="w-full pl-11 pr-5 py-3 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all resize-none"></textarea>
+            </div>
+            <div id="feedbackSuccess" class="hidden text-green-600 text-xs font-bold px-2 py-2 bg-green-50 dark:bg-green-900/20 rounded-xl text-center">Thank you! Your feedback has been submitted.</div>
+            <button type="submit" class="btn-premium w-full bg-Ptclc-green text-white h-16 rounded-full font-black uppercase tracking-[0.2em] shadow-xl shadow-Ptclc-green/20 hover:scale-105 active:scale-95 transition-all">
+              Submit Feedback
+            </button>
+          </form>
+          <p class="text-center mt-6 text-xs font-bold text-gray-400">We read every message and appreciate your input.</p>
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+  }
+
+  function handleFeedback(event) {
+    event.preventDefault();
+    const name  = document.getElementById('feedbackName').value.trim();
+    const email = document.getElementById('feedbackEmail').value.trim();
+    const msg   = document.getElementById('feedbackMessage').value.trim();
+    if (!name || !email || !msg) return;
+
+    // Store feedback in localStorage
+    const feedbacks = JSON.parse(localStorage.getItem('Ptclc_feedbacks') || '[]');
+    feedbacks.push({ name, email, message: msg, date: new Date().toISOString() });
+    localStorage.setItem('Ptclc_feedbacks', JSON.stringify(feedbacks));
+
+    // Show success message
+    document.getElementById('feedbackSuccess').classList.remove('hidden');
+    document.getElementById('feedbackName').value = '';
+    document.getElementById('feedbackEmail').value = '';
+    document.getElementById('feedbackMessage').value = '';
+  }
+
+  function setHomeFeedbackRating(rating) {
+    document.getElementById('homeFeedbackStars').value = rating;
+    for (let i = 1; i <= 5; i++) {
+       const starBtn = document.getElementById(`homeStar-${i}`);
+       if (!starBtn) continue;
+       const icon = starBtn.querySelector('i');
+       if (icon) {
+         if (i <= rating) {
+           icon.classList.add('fill-amber-400');
+         } else {
+           icon.classList.remove('fill-amber-400');
+         }
+       }
+    }
+    const feedbackTexts = {
+      1: "Disappointed (1/5) - We will work harder to fix it!",
+      2: "Below Average (2/5) - Please tell us what we should improve.",
+      3: "Average (3/5) - Thank you, we will keep improving.",
+      4: "Good (4/5) - Glad you enjoyed our service!",
+      5: "Excellent (5/5) - Wow! Thank you for the prime rating!"
+    };
+    const responseEl = document.getElementById('homeStarResponseText');
+    if (responseEl) {
+      responseEl.textContent = feedbackTexts[rating] || "";
+    }
+  }
+
+  function handleHomeFeedback(event) {
+    event.preventDefault();
+    const rating = document.getElementById('homeFeedbackStars').value;
+    const name = document.getElementById('homeFeedbackName').value.trim();
+    const email = document.getElementById('homeFeedbackEmail').value.trim();
+    const msg = document.getElementById('homeFeedbackMessage').value.trim();
+    if (!name || !email || !msg) return;
+
+    // Store in localStorage
+    const feedbacks = JSON.parse(localStorage.getItem('Ptclc_feedbacks') || '[]');
+    feedbacks.push({ rating, name, email, message: msg, date: new Date().toISOString() });
+    localStorage.setItem('Ptclc_feedbacks', JSON.stringify(feedbacks));
+
+    // Show success on screen
+    document.getElementById('homeFeedbackSuccess').classList.remove('hidden');
+    document.getElementById('homeFeedbackName').value = '';
+    document.getElementById('homeFeedbackEmail').value = '';
+    document.getElementById('homeFeedbackMessage').value = '';
+
+    // Auto-hide feedback success alert after 5 seconds
+    setTimeout(() => {
+      const parentAlert = document.getElementById('homeFeedbackSuccess');
+      if (parentAlert) parentAlert.classList.add('hidden');
+    }, 5000);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑬  LOGIN / REGISTER / WELCOME  (original logic, animations added)
+  ═══════════════════════════════════════════════════════════ */
+  function renderLogin(el) {
+    el.innerHTML = `
+      <div class="min-h-[80vh] flex items-center justify-center py-16 px-4">
+        <div class="w-full max-w-5xl flex flex-col md:flex-row gap-16 items-center">
+          <div class="flex-1 max-w-md w-full glass-card rounded-[2.5rem] p-10 shadow-2xl" data-anim="slide-left">
+            <div class="flex items-center gap-4 mb-10">
+              <img src="public/icon-login.png" class="w-10 h-10 dark:invert" onerror="this.style.display='none'">
+              <h2 class="text-3xl font-black tracking-tight">Ptclc Login</h2>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-6">
+              <div>
+                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">Email Address</label>
+                <div class="relative">
+                  <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                  <input id="loginEmail" type="email" placeholder="user@example.com" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 border-none rounded-2xl text-sm font-medium focus:ring-4 focus:ring-Ptclc-green/10 transition-all outline-none">
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Password</label>
+                  <button type="button" onclick="showForgotModal()" class="text-[10px] font-black text-Ptclc-green uppercase tracking-widest hover:underline">Forgot?</button>
+                </div>
+                <div class="relative">
+                  <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                  <input id="loginPassword" type="password" placeholder="Enter Password" required class="w-full h-14 pl-11 pr-12 bg-gray-50 dark:bg-slate-800 border-none rounded-2xl text-sm font-medium focus:ring-4 focus:ring-Ptclc-green/10 transition-all outline-none">
+                  <button type="button" onclick="togglePasswordVisibility('loginPassword',this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 password-toggle-btn">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="rememberMe" type="checkbox" class="accent-Ptclc-green w-4 h-4">
+                <label for="rememberMe" class="text-xs font-bold text-gray-500 uppercase tracking-widest">Remember me</label>
+              </div>
+              <div id="loginError" class="hidden text-red-500 text-xs font-bold px-2 py-2 bg-red-50 dark:bg-red-900/20 rounded-xl"></div>
+              <button type="submit" class="btn-premium w-full bg-Ptclc-green text-white h-16 rounded-full font-black uppercase tracking-[0.2em] shadow-xl shadow-Ptclc-green/20 hover:scale-105 active:scale-95 transition-all">Sign In</button>
+            </form>
+            <div class="mt-8">
+              <div class="relative mb-6">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200 dark:border-slate-700"></div></div>
+                <div class="relative flex justify-center text-xs uppercase tracking-widest font-black">
+                  <span class="bg-white/80 dark:bg-slate-900/80 px-4 text-gray-400 backdrop-blur-sm rounded-full">or continue with</span>
+                </div>
+              </div>
+              <div class="flex gap-4 justify-center">
+                <button class="w-12 h-12 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center hover:bg-Ptclc-green/10 transition-colors hover:scale-110 transition-transform" title="Google">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                </button>
+                <button class="w-12 h-12 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center hover:bg-Ptclc-green/10 transition-colors hover:scale-110 transition-transform" title="Facebook">
+                  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1" data-anim="slide-right" data-delay="150">
+            <h2 class="text-4xl font-black mb-6">Not a member yet?</h2>
+            <p class="text-gray-500 dark:text-slate-400 mb-10 font-medium text-lg leading-relaxed">Sign up now to access all Ptclc digital services under one account. Monitor usage, pay bills and more.</p>
+            <ul class="space-y-5 mb-10">
+              ${["Manage Multiple Connections","Detailed Data Logs","Real-time Bill Alerts","Priority Support"].map((item, i) => `
+                <li data-anim="slide-right" data-delay="${200+i*80}" class="flex items-center gap-4 text-sm font-bold text-gray-600 dark:text-slate-300">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-Ptclc-lightGreen flex-shrink-0"></i> ${item}
+                </li>
+              `).join('')}
+            </ul>
+            <button onclick="setView('register')" class="btn-premium h-12 px-8 border-2 border-Ptclc-green text-Ptclc-green rounded-full font-black text-xs uppercase tracking-widest hover:bg-Ptclc-green hover:text-white transition-all">Create New Account</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRegister(el) {
+    el.innerHTML = `
+      <div class="min-h-[80vh] flex items-center justify-center py-16 px-4">
+        <div class="glass-card w-full max-w-xl p-12 rounded-[3rem] shadow-2xl" data-anim="zoom-in">
+          <h2 class="text-4xl font-black mb-4 tracking-tight">Create Account</h2>
+          <p class="text-gray-400 mb-10 font-medium">Join Pakistan's largest digital community today.</p>
+          <form onsubmit="handleRegister(event)" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="relative"><i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i><input id="regFirstName" type="text" placeholder="First Name" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all"></div>
+              <div class="relative"><i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i><input id="regLastName"  type="text" placeholder="Last Name"  required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all"></div>
+            </div>
+            <div class="relative"><i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i><input id="regEmail" type="email" placeholder="Email Address" required class="w-full h-14 pl-11 pr-5 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all"></div>
+            <div class="relative"><i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i><input id="regPassword" type="password" placeholder="Create Password" required minlength="6" class="w-full h-14 pl-11 pr-12 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all"><button type="button" onclick="togglePasswordVisibility('regPassword',this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 password-toggle-btn"><i data-lucide="eye" class="w-4 h-4"></i></button></div>
+            <div class="relative"><i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i><input id="regConfirmPassword" type="password" placeholder="Confirm Password" required class="w-full h-14 pl-11 pr-12 bg-gray-50 dark:bg-slate-800 rounded-2xl outline-none text-sm border-none focus:ring-4 focus:ring-Ptclc-green/10 transition-all"><button type="button" onclick="togglePasswordVisibility('regConfirmPassword',this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 password-toggle-btn"><i data-lucide="eye" class="w-4 h-4"></i></button></div>
+            <div id="registerError" class="hidden text-red-500 text-xs font-bold px-2 py-2 bg-red-50 dark:bg-red-900/20 rounded-xl"></div>
+            <div class="flex items-start gap-3 py-2"><input id="regTerms" type="checkbox" required class="mt-1 accent-Ptclc-green"><label class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">I agree to the <a href="#" class="text-Ptclc-green underline">Terms and Conditions</a> and Privacy Policy.</label></div>
+            <button type="submit" class="btn-premium w-full bg-Ptclc-green text-white h-16 rounded-full font-black uppercase tracking-[0.2em] shadow-xl shadow-Ptclc-green/20 hover:scale-105 active:scale-95 transition-all">Complete Registration</button>
+          </form>
+          <p class="text-center mt-10 text-xs font-black uppercase tracking-widest text-gray-400">Already have an account? <button onclick="setView('login')" class="text-Ptclc-green hover:underline">Sign In Instead</button></p>
+        </div>
+      </div>
+    `;
+  }
+
+  window.togglePasswordVisibility = function(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const icon = btn.querySelector('[data-lucide]');
+    if (input.type==='password') { input.type='text';     if(icon) icon.setAttribute('data-lucide','eye-off'); }
+    else                         { input.type='password'; if(icon) icon.setAttribute('data-lucide','eye');     }
+    lucide.createIcons();
+  };
+
+  function renderWelcome(el) {
+    if (!currentUser) { setView('login'); return; }
+    el.innerHTML = `
+      <div class="min-h-[80vh] flex items-center justify-center py-16 px-4">
+        <div class="w-full max-w-2xl text-center">
+          <div class="welcome-icon w-28 h-28 bg-Ptclc-green/10 rounded-full flex items-center justify-center mx-auto mb-8 border-4 border-Ptclc-lightGreen/40" data-anim="zoom-in">
+            <i data-lucide="user-check" class="w-14 h-14 text-Ptclc-green lucide"></i>
+          </div>
+          <h1 data-anim="fade-up" data-delay="100" class="text-5xl font-black mb-3 tracking-tight">Welcome Back!</h1>
+          <p data-anim="fade-up" data-delay="200" class="text-2xl font-bold text-Ptclc-green mb-2">${currentUser.firstName} ${currentUser.lastName}</p>
+          <p data-anim="fade-up" data-delay="250" class="text-gray-400 text-sm mb-10">${currentUser.email}</p>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            ${[
+              { icon:"file-text",   label:"My Bills",  action:"support" },
+              { icon:"wifi",        label:"My Plans",  action:"shop"    },
+              { icon:"settings",    label:"Settings",  action:"support" },
+              { icon:"help-circle", label:"Support",   action:"support" }
+            ].map((item, i) => `
+              <div onclick="setView('${item.action}')" data-anim="zoom-in" data-delay="${300+i*80}"
+                class="hover-lift bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer group">
+                <div class="w-12 h-12 bg-Ptclc-green/10 rounded-xl flex items-center justify-center group-hover:bg-Ptclc-green transition-colors">
+                  <i data-lucide="${item.icon}" class="w-6 h-6 text-Ptclc-green group-hover:text-white transition-colors lucide"></i>
+                </div>
+                <span class="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-slate-300">${item.label}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-4" data-anim="fade-up" data-delay="600">
+            <button onclick="setView('home')"   class="btn-premium px-10 py-4 bg-Ptclc-green text-white rounded-full font-black uppercase tracking-widest text-sm hover:scale-105 transition-all shadow-xl shadow-Ptclc-green/20">Go to Home</button>
+            <button onclick="handleLogout()"    class="px-10 py-4 border-2 border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 rounded-full font-black uppercase tracking-widest text-sm hover:border-red-300 hover:text-red-500 transition-all">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑭  AUTH HANDLERS  (unchanged)
+  ═══════════════════════════════════════════════════════════ */
+  function handleLogin(event) {
+    event.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errorEl  = document.getElementById('loginError');
+    const users = getUsers();
+    const user  = users.find(u => u.email===email && u.password===password);
+    if (user) {
+      currentUser = { firstName:user.firstName, lastName:user.lastName, email:user.email };
+      localStorage.setItem('Ptclc_session', JSON.stringify(currentUser));
+      setView('welcome');
+    } else {
+      errorEl.textContent = 'Invalid email or password. Please try again.';
+      errorEl.classList.remove('hidden');
+    }
+  }
+
+  function handleRegister(event) {
+    event.preventDefault();
+    const firstName       = document.getElementById('regFirstName').value.trim();
+    const lastName        = document.getElementById('regLastName').value.trim();
+    const email           = document.getElementById('regEmail').value.trim();
+    const password        = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    const errorEl         = document.getElementById('registerError');
+    if (password!==confirmPassword) { errorEl.textContent='Passwords do not match.'; errorEl.classList.remove('hidden'); return; }
+    const users = getUsers();
+    if (users.find(u=>u.email===email)) { errorEl.textContent='Email already registered. Sign in instead.'; errorEl.classList.remove('hidden'); return; }
+    users.push({ firstName, lastName, email, password });
+    saveUsers(users);
+    currentUser = { firstName, lastName, email };
+    localStorage.setItem('Ptclc_session', JSON.stringify(currentUser));
+    setView('welcome');
+  }
+
+  function handleLogout() { currentUser=null; localStorage.removeItem('Ptclc_session'); updateNavLoginBtn(); setView('home'); }
+  function showForgotModal() {
+    const modal=document.getElementById('forgotModal');
+    document.getElementById('forgotStep1').classList.remove('hidden');
+    document.getElementById('forgotStep2').classList.add('hidden');
+    document.getElementById('forgotEmail').value='';
+    modal.classList.add('active'); lucide.createIcons();
+  }
+  function closeForgotModal(event) {
+    if (event && event.target!==document.getElementById('forgotModal')) return;
+    document.getElementById('forgotModal').classList.remove('active');
+  }
+  function handleForgotSubmit() {
+    const email = document.getElementById('forgotEmail').value.trim();
+    if (!email) return;
+    document.getElementById('forgotStep1').classList.add('hidden');
+    document.getElementById('forgotStep2').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑮  CHATBOT  (unchanged logic)
+  ═══════════════════════════════════════════════════════════ */
+  function toggleChatbot() {
+    const panel = document.getElementById('chatbotPanel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) setTimeout(()=>{ const i=document.getElementById('chatInput'); if(i) i.focus(); }, 300);
+  }
+  document.addEventListener('click', function(event) {
+    const panel     = document.getElementById('chatbotPanel');
+    const toggleBtn = document.getElementById('chatToggleBtn');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (panel.contains(event.target) || (toggleBtn && toggleBtn.contains(event.target))) return;
+    panel.classList.remove('open');
+  });
+
+  function sendQuickReply(text) { const i=document.getElementById('chatInput'); if(i){ i.value=text; sendChatMessage(); } }
+
+  function sendChatMessage() {
+    const input    = document.getElementById('chatInput');
+    const messages = document.getElementById('chatMessages');
+    if (!input || !messages) return;
+    const text = input.value.trim();
+    if (!text) return;
+    const userMsg = document.createElement('div');
+    userMsg.className = 'chat-msg-user';
+    userMsg.textContent = text;
+    messages.appendChild(userMsg);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+    setTimeout(() => {
+      const botMsg = document.createElement('div');
+      botMsg.className = 'chat-msg-bot';
+      botMsg.innerHTML = getChatbotResponse(text);
+      messages.appendChild(botMsg);
+      messages.scrollTop = messages.scrollHeight;
+    }, 600);
+  }
+
+  function getChatbotResponse(msg) {
+    const m = msg.toLowerCase();
+    if (m.includes('internet')||m.includes('fiber')||m.includes('speed')||m.includes('mbps')||m.includes('broadband'))
+      return `📶 <b>Ptclc Flash Fiber Plans:</b><br>• 10 Mbps — Rs. 1,199/mo<br>• 20 Mbps — Rs. 1,799/mo<br>• 30 Mbps — Rs. 2,499/mo<br>• 50 Mbps — Rs. 3,499/mo<br>• 100 Mbps — Rs. 4,999/mo<br><br>Would you like more details about any plan?`;
+    if (m.includes('bill')||m.includes('pay')||m.includes('payment')||m.includes('invoice'))
+      return `💳 <b>Bill Payment Options:</b><br>• Online: Ptclc.net.pk / Ptclc app<br>• Banks: All major banks<br>• JazzCash / EasyPaisa<br>• ATM / CDM<br>• Ptclc franchises`;
+    if (m.includes('coverage')||m.includes('area')||m.includes('available')||m.includes('city'))
+      return `📍 <b>Coverage Areas</b><br>Ptclc Flash Fiber is available in Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad and many more.<br><br>Check exact coverage on our Coverage Areas page.`;
+    if (m.includes('contact')||m.includes('phone')||m.includes('helpline')||m.includes('call'))
+      return `📞 <b>Contact Ptclc:</b><br>• Helpline: 1218<br>• WhatsApp: 03312181218<br>• Email: care@Ptclc.net.pk`;
+    if (m.includes('complaint')||m.includes('issue')||m.includes('problem')||m.includes('slow')||m.includes('not working'))
+      return `🔧 <b>Register a Complaint:</b><br>1. Call <b>1218</b> (24/7)<br>2. WhatsApp: <b>03312181218</b><br>3. Online: Ptclc.net.pk → Support → Register Complaint`;
+    if (m.includes('tv')||m.includes('shoq')||m.includes('channel'))
+      return `📺 <b>Shoq TV:</b><br>• Entertainment Pack — Rs. 350/mo<br>• Sports Pack — Rs. 450/mo`;
+    if (m.includes('hello')||m.includes('hi')||m.includes('hey')||m.includes('salam'))
+      return `👋 Hello! Welcome to Ptclc Support. How can I assist you today?`;
+    if (m.includes('thank'))
+      return `😊 You're welcome! Is there anything else I can help you with?`;
+    return `I'm sorry, I didn't quite get that. Here's what I can help with:<br>• 📶 Internet Plans<br>• 💳 Bill Payment<br>• 📍 Coverage Areas<br>• 📞 Contact Support<br>• 📺 Shoq TV<br><br>Or call us at <b>1218</b>.`;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑯  FOOTER  (unchanged + animated + FEEDBACK LINK)
+  ═══════════════════════════════════════════════════════════ */
+  function renderFooter() {
+    const el = document.getElementById('appFooter');
+    el.innerHTML = `
+      <div class="max-w-7xl mx-auto px-4 py-16">
+        <div class="mb-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6" data-anim="fade-up">
+          <div class="flex items-center gap-4">
+            <img src="public/Ptclc_logo_new-removebg-preview.png" alt="Ptclc" class="h-24 md:h-28 w-auto object-contain hover:scale-105 transition-transform logo-img">
+            <div>
+              <p class="text-white font-black text-lg uppercase tracking-[0.2em]">Ptclc</p>
+              <p class="text-gray-400 text-sm max-w-xl">Connecting Pakistan with the best telecom services for homes and businesses.</p>
+            </div>
+          </div>
+          <div class="text-gray-400 text-sm">Need help? <span class="text-white font-semibold">care@Ptclc.net.pk</span> | <span class="text-white font-semibold">03312181218</span></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-10">
+          ${[
+            { head:"About Us",   items:["About Ptclc","HSE & Sustainability","Financials","Corporate Information","Business Code of Conduct"] },
+            { head:"Shop",       items:["Devices","Telephone","Internet","TV"] },
+            { head:"Support",    items:["Contact Directory","Smart Shop","Sales Outlets","Corporate Customer Centers","Feedback"] },
+            { head:"Media",      items:["Press Releases","TV Commercials","Awards & Recognition","Blogs","Membership"] },
+            { head:"Governance", items:["Company Profile","Board of Directors","Election of Directors","Dividend Payment Status","Investor Relations","Compliance","Gender Pay Gap Data","CyberSecurity Guidelines"] },
+            { head:"Explore",    items:["Tenders & Vendors"] },
+            { head:"Careers",    items:["Careers"] }
+          ].map((col, i) => `
+            <div data-anim="fade-up" data-delay="${i * 70}">
+              <h4 class="text-[10px] font-black uppercase tracking-[0.35em] text-Ptclc-green mb-6">${col.head}</h4>
+              <ul class="space-y-3 text-sm font-bold text-gray-400">
+                ${col.items.map(item => {
+                  if (item === 'Feedback') return `<li onclick="setView('feedback')" class="hover:text-white transition-colors cursor-pointer hover:translate-x-1 transition-transform inline-block w-full">${item}</li>`;
+                  return `<li class="hover:text-white transition-colors cursor-pointer hover:translate-x-1 transition-transform inline-block w-full">${item}</li>`;
+                }).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-12 border-t border-slate-800 pt-8">
+          <div class="flex flex-col xl:flex-row items-center justify-between gap-6" data-anim="fade-up" data-delay="200">
+            <div class="flex items-center gap-3">
+              ${[
+                `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`,
+                `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/></svg>`,
+                `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.117.6c-.779.263-1.613.686-2.228 1.3-.615.615-1.039 1.449-1.3 2.228-.267.788-.468 1.658-.528 2.936C.015 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.528 2.936.264.779.687 1.615 1.3 2.228.615.615 1.449 1.038 2.228 1.3.788.268 1.658.468 2.936.528C8.333 23.985 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.26 2.936-.528.79-.264 1.616-.687 2.228-1.3.615-.613 1.039-1.449 1.3-2.228.267-.788.468-1.658.528-2.936.057-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.261-2.148-.528-2.936-.264-.779-.687-1.615-1.3-2.228C21.319 1.347 20.486.923 19.708.66c-.788-.267-1.658-.468-2.936-.528C15.667.015 15.26 0 12 0zm0 2.16c3.203 0 3.585.009 4.849.07 1.171.054 1.805.244 2.227.414.562.217.96.477 1.382.896.419.42.679.819.896 1.381.171.422.36 1.057.413 2.228.061 1.264.07 1.645.07 4.849 0 3.203-.009 3.585-.07 4.849-.054 1.171-.244 1.805-.414 2.227-.217.562-.477.96-.896 1.382-.42.419-.819.679-1.381.896-.422.171-1.055.36-2.226.413-1.265.061-1.645.07-4.849.07-3.203 0-3.585-.009-4.849-.07-1.171-.054-1.805-.244-2.227-.414-.562-.217-.96-.477-1.382-.896-.419-.42-.679-.819-.896-1.381-.171-.422-.36-1.057-.413-2.228-.061-1.264-.07-1.645-.07-4.849 0-3.203.009-3.585.07-4.849.054-1.171.244-1.805.414-2.227.217-.562.477-.96.896-1.382.42-.419.819-.679 1.381-.896.422-.171 1.057-.36 2.228-.413 1.264-.061 1.645-.07 4.849-.07zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z" fill="#E4405F"/></svg>`,
+                `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.647l-5.207-6.802-5.997 6.802H2.457l7.752-8.886L.513 2.25h6.822l4.822 6.375L17.998 2.25h.246zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/></svg>`,
+                `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="#FF0000"/></svg>`
+              ].map(svg => `<a href="#" class="w-10 h-10 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-center text-white hover:bg-Ptclc-green transition-all hover:scale-110 transition-transform hover:-translate-y-1">${svg}</a>`).join('')}
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3 text-gray-400 text-xs uppercase tracking-[0.25em] text-center xl:text-left">
+              <span>Copyright © 2026 Ptclc. All Rights Reserved.</span>
+              <span class="hidden sm:inline">|</span>
+              <button class="hover:text-white transition-colors">Terms and Conditions</button>
+              <span class="hidden sm:inline">|</span>
+              <button class="hover:text-white transition-colors">General Privacy Notice</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <img src="public/footer-app-store.png" class="h-9 w-fit cursor-pointer opacity-80 hover:opacity-100 transition-all hover:scale-105">
+              <img src="public/footer-google-play.png" class="h-9 w-fit cursor-pointer opacity-80 hover:opacity-100 transition-all hover:scale-105">
+            </div>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-4 justify-center xl:justify-end" data-anim="fade-up" data-delay="300">
+            <div class="rounded-2xl bg-white/10 p-2 transition-all hover:bg-white/20 hover:scale-105"><img src="public/agahi-footer.png"       class="h-12 w-auto object-contain"></div>
+            <div class="rounded-2xl bg-white/10 p-2 transition-all hover:bg-white/20 hover:scale-105"><img src="public/green-office-footer.jpg"  class="h-12 w-auto object-contain"></div>
+            <div class="rounded-2xl bg-white/10 p-2 transition-all hover:bg-white/20 hover:scale-105"><img src="public/jama-punji-footer.jpg"    class="h-12 w-auto object-contain"></div>
+            <div class="rounded-2xl bg-white/10 p-2 transition-all hover:bg-white/20 hover:scale-105"><img src="public/SECP.jpg"                 class="h-12 w-auto object-contain"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    lucide.createIcons();
+    setTimeout(initAnimations, 40);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ⑰  INIT
+  ═══════════════════════════════════════════════════════════ */
+  applyTheme();
+  renderView();
+  updateNavLoginBtn();
+  updateCartBadges();
+  </script>
+</body>
+</html>
